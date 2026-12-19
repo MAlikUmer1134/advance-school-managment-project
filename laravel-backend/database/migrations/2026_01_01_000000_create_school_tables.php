@@ -58,7 +58,7 @@ return new class extends Migration
             $t->string('email')->unique();
             $t->string('password');
             $t->enum('role', ['admin', 'teacher', 'student', 'parent'])->default('student')->index();
-            $t->timestamp('notificationsAfter')->nullable();
+            $t->dateTime('notificationsAfter')->nullable();
             $t->unsignedInteger('sessionVersion')->default(0);
             $t->boolean('isActive')->default(true);
             $t->foreignId('linkedStudentId')->nullable()->constrained('students')->nullOnDelete();
@@ -105,8 +105,8 @@ return new class extends Migration
             $t->decimal('paidAmount', 12, 2)->default(0);
             $t->decimal('remainingAmount', 12, 2);
             $t->enum('status', ['Paid', 'Pending', 'Partial'])->default('Pending');
-            $t->timestamp('paymentDate')->nullable();
-            $t->timestamp('dueDate')->nullable();
+            $t->dateTime('paymentDate')->nullable();
+            $t->dateTime('dueDate')->nullable();
             $t->enum('paymentMethod', ['Cash', 'Bank Transfer', 'Online', 'Other'])->default('Cash');
             $this->stamps($t);
             $t->unique(['studentId', 'month', 'year']);
@@ -133,7 +133,7 @@ return new class extends Migration
             $t->string('subject');
             $t->string('className');
             $t->string('section');
-            $t->timestamp('examDate');
+            $t->dateTime('examDate');
             $t->json('teacherIds')->nullable();
             $t->enum('examType', ['Exam', 'Quiz'])->default('Exam');
             $t->string('quizTime')->default('');
@@ -168,7 +168,7 @@ return new class extends Migration
             $t->string('title', 120);
             $t->text('description');
             $t->enum('category', ['Academic', 'Sports', 'Cultural', 'Celebration', 'Meeting', 'Trip', 'Other'])->default('Other');
-            $t->timestamp('eventDate');
+            $t->dateTime('eventDate');
             $t->string('startTime')->nullable();
             $t->string('endTime')->nullable();
             $t->string('venue');
@@ -217,7 +217,7 @@ return new class extends Migration
             $t->enum('status', ['Pending', 'Under Review', 'Approved', 'Rejected', 'Changes Requested', 'Forwarded'])->default('Pending')->index();
             $t->text('response')->nullable();
             $t->json('history')->nullable();
-            $t->timestamp('appealedAt')->nullable();
+            $t->dateTime('appealedAt')->nullable();
             $this->stamps($t);
         });
 
