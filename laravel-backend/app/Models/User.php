@@ -32,6 +32,6 @@ class User extends BaseModel
         $ids = array_map('intval', $this->linkedStudentIds ?? []);
         $data['linkedStudentIds'] = $ids ? Student::whereIn('id', $ids)->get()->map(fn ($s) => $pick($s, ['name', 'rollNumber', 'className']))->values()->all() : [];
         $data['linkedTeacherId'] = $pick($this->linkedTeacherId ? Teacher::find($this->linkedTeacherId) : null, ['name', 'email', 'subject']);
-        return $data;
+        return self::stringIds($data);
     }
 }

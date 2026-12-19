@@ -55,7 +55,7 @@ class ApplicationController extends Controller
         $p = ClassName::split($student->className);
         $teacherIds = Timetable::where('className', $p['className'])->where('section', $p['section'])->pluck('teacherId');
         $teachers = Teacher::select(['id', 'name'])->whereIn('id', $teacherIds)->orderBy('name')->get();
-        return response()->json(['teachers' => $teachers, 'student' => ['_id' => $student->id, 'name' => $student->name, 'className' => $student->className]]);
+        return response()->json(['teachers' => $teachers, 'student' => ['_id' => (string) $student->id, 'name' => $student->name, 'className' => $student->className]]);
     }
 
     public function store(Request $request)

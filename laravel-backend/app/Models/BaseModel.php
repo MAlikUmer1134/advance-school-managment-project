@@ -23,6 +23,26 @@ abstract class BaseModel extends Model
 
     public function toArray(): array
     {
-        return ['_id' => $this->getKey()] + parent::toArray();
+        return self::stringIds(['_id' => $this->getKey()] + parent::toArray());
+    }
+
+    /**
+     * MongoDB ObjectIds reached the React UI as strings and the UI compares them with ===
+     * (e.g. select values vs item._id). Emit every id / foreign key as a string to keep that contract.
+     */
+    public static function stringIds(array $data): array
+    {
+        foreach ($data as $key => $value) {
+            $isIdKey = is_string($key) && preg_match('/^(id|_id|createdBy|byUserId|[a-zA-Z]+Id)$/', $key);
+            $isIdList = is_string($key) && preg_match('/^[a-zA-Z]+Ids$/', $key);
+            if ($isIdKey && is_int($value)) {
+                $data[$key] = (string) $value;
+            } elseif ($isIdList && is_array($value)) {
+                $data[$key] = array_map(fn ($v) => is_int($v) ? (string) $v : $v, $value);
+            } elseif (is_array($value)) {
+                $data[$key] = self::stringIds($value);
+            }
+        }
+        return $data;
     }
 }

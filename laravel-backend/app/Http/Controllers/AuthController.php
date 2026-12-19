@@ -43,12 +43,12 @@ class AuthController extends Controller
         return response()->json([
             'message' => 'Login successful',
             'token' => Jwt::issue($user),
-            'user' => [
+            'user' => \App\Models\BaseModel::stringIds([
                 'id' => $user->id, 'name' => $user->name, 'email' => $user->email, 'role' => $user->role,
                 'linkedStudentId' => $user->linkedStudentId,
                 'linkedStudentIds' => $user->linkedStudentIds ?: ($user->linkedStudentId ? [$user->linkedStudentId] : []),
                 'linkedTeacherId' => $user->linkedTeacherId,
-            ],
+            ]),
         ]);
     }
 }
