@@ -1,3 +1,5 @@
+> **Backend moved to Laravel 12 + MySQL.** See [DEPLOYMENT_LARAVEL.md](DEPLOYMENT_LARAVEL.md) to set up and deploy it. The old Express/MongoDB code in `backend/` is kept for reference only.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
