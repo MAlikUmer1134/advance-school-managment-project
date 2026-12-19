@@ -20,11 +20,27 @@ const eventSchema = new mongoose.Schema(
     },
     className: { type: String, trim: true, default: "All Classes" },
     highlights: [{ type: String, trim: true }],
-    photos: [{ url: String, filename: String }],
+    // A durable outbox in the same atomic write as the visible photo list.
+    pendingDeletes: [{ filename: String, storage: String }],
+    deletionPending: { type: Boolean, default: false },
+    photos: [{ url: String, filename: String, storage: { type: String, enum: ["blob", "local"] } }],
     status: { type: String, enum: ["Draft", "Published"], default: "Draft" },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: "User" }
   },
-  { timestamps: true }
+  { timestamps: true, optimisticConcurrency: true }
 );
+
+// Never serialize a legacy URL or a Blob location, including in portal responses.
+eventSchema.set("toJSON", {
+  transform(_doc, event) {
+    event.cleanupPending = Boolean(event.pendingDeletes?.length || event.deletionPending);
+    delete event.pendingDeletes;
+    event.photos = (event.photos || []).map(({ filename }) => ({
+      filename,
+      url: "/api/events/" + event._id + "/photos/" + encodeURIComponent(filename)
+    }));
+    return event;
+  }
+});
 
 module.exports = mongoose.model("Event", eventSchema);

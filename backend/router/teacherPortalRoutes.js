@@ -26,35 +26,35 @@ const splitStudentClass = (value = "") => {
 };
 
 async function getTeacherContext(user) {
-  const teacher = user.linkedTeacherId ? await Teacher.findById(user.linkedTeacherId) : await Teacher.findOne({ email: user.email.toLowerCase() });
+  const teacher = user.linkedTeacherId ? await Teacher.findById(user.linkedTeacherId).select("name subject phone qualification address") : null;
   if (!teacher) return { teacher: null, timetable: [], classes: [], students: [] };
-  const timetable = await Timetable.find({ teacher: teacher.name }).sort({ day: 1, startTime: 1 });
+  const timetable = await Timetable.find({ teacherId: teacher._id }).sort({ day: 1, startTime: 1 });
   const classMap = new Map();
   timetable.forEach((entry) => classMap.set(`${entry.className}|||${entry.section}`, { className: entry.className, section: entry.section }));
   const classes = [...classMap.values()];
-  const allStudents = classes.length ? await Student.find().sort({ name: 1 }) : [];
-  const students = allStudents.filter((student) => {
-    const parsed = splitStudentClass(student.className);
-    return classes.some((item) => item.className === parsed.className && item.section === parsed.section);
-  });
+  const keys = classes.map(item => item.className + "-" + item.section);
+  const students = keys.length ? await Student.find({ className: { $in: keys } })
+    .select("_id name rollNumber className").sort({ name: 1 }) : [];
   return { teacher, timetable, classes, students };
 }
 
 router.get("/me", async (req, res) => {
   try {
     const context = await getTeacherContext(req.user);
-    if (!context.teacher) return res.status(404).json({ message: "No Teacher Management profile matches this login email. Please contact the administrator." });
-    const classKeys = context.classes.map((item) => `${item.className}|||${item.section}`);
-    const assignedExamFilters = context.classes.flatMap((item) => context.timetable.filter((period) => period.className === item.className && period.section === item.section).map((period) => ({ className: item.className, section: item.section, subject: period.subject })));
-    const exams = context.classes.length ? await Exam.find({ $or: [{ teacherIds: context.teacher._id }, { createdByTeacherId: context.teacher._id }, ...assignedExamFilters] }).sort({ examDate: -1 }) : [];
-    const resources = context.classes.length ? await LearningResource.find({ teacherId: context.teacher._id }).sort({ createdAt: -1 }) : [];
+    if (!context.teacher) return res.status(404).json({ message: "No linked teacher profile. Please contact the administrator." });
+    const assignments = context.timetable.map(({ className, section, subject }) => ({ className, section, subject }));
+    const exams = assignments.length ? await Exam.find({ $or: assignments }).sort({ examDate: -1 }) : [];
+    const resources = context.classes.length ? await LearningResource.find({ teacherId: context.teacher._id, $or: assignments }).sort({ createdAt: -1 }) : [];
     const studentIds = context.students.map((student) => student._id);
     const today = new Date().toISOString().slice(0, 10);
     const [attendance, results, events, todayAttendance] = await Promise.all([
-      studentIds.length ? Attendance.find({ studentId: { $in: studentIds } }).sort({ date: -1 }).limit(12) : [],
+      studentIds.length ? Attendance.find({ studentId: { $in: studentIds }, $or: context.classes }).sort({ date: -1 }).limit(12) : [],
       studentIds.length ? Result.find({ studentId: { $in: studentIds }, $or: context.timetable.map((period) => ({ className: period.className, section: period.section, subject: period.subject })) }).sort({ createdAt: -1 }) : [],
-      Event.find({ status: "Published", audience: { $in: ["All", "Teachers"] } }).sort({ eventDate: 1 }).limit(12),
-      studentIds.length ? Attendance.countDocuments({ studentId: { $in: studentIds }, date: today }) : 0
+      Event.find({
+        status: "Published", audience: { $in: ["All", "Teachers"] },
+        className: { $in: ["All Classes", ...context.classes.map(item => item.className)] }
+      }).sort({ eventDate: 1 }).limit(12),
+      studentIds.length ? Attendance.countDocuments({ studentId: { $in: studentIds }, $or: context.classes, date: today }) : 0
     ]);
     res.json({
       teacher: context.teacher,
@@ -85,7 +85,7 @@ router.get("/attendance/records", async (req, res) => {
     if (!context.teacher) return res.status(404).json({ message: "Teacher profile not found." });
     const studentIds = context.students.map(student => student._id);
     const records = studentIds.length
-      ? await Attendance.find({ studentId: { $in: studentIds } }).sort({ date: -1, createdAt: -1 }).limit(500)
+      ? await Attendance.find({ studentId: { $in: studentIds }, $or: context.classes }).sort({ date: -1, createdAt: -1 }).limit(500)
       : [];
     res.json(records);
   } catch (error) {
@@ -105,9 +105,9 @@ router.get("/attendance", async (req, res) => {
       const parsed = splitStudentClass(student.className);
       return parsed.className === className && parsed.section === section;
     });
-    const records = await Attendance.find({ studentId: { $in: classStudents.map((student) => student._id) }, date });
+    const records = await Attendance.find({ studentId: { $in: classStudents.map((student) => student._id) }, className, section, date });
     res.json(records);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Unable to load attendance." });
   }
 });
@@ -126,12 +126,17 @@ router.post("/attendance", async (req, res) => {
       const parsed = splitStudentClass(student.className);
       return parsed.className === className && parsed.section === section;
     }).map((student) => [String(student._id), student]));
+    if (records.some(record => !record || !allowedStudents.has(String(record.studentId)))) {
+      return res.status(403).json({ message: "All students must belong to the assigned section." });
+    }
+    if (records.some(record => !["Present", "Absent", "Late"].includes(record.status))) {
+      return res.status(400).json({ message: "Invalid attendance status." });
+    }
     for (const record of records) {
       const student = allowedStudents.get(String(record.studentId));
-      if (!student || !["Present", "Absent", "Late"].includes(record.status)) continue;
-      const previous = await Attendance.findOne({ studentId: student._id, date }).select("status");
+      const previous = await Attendance.findOne({ studentId: student._id, className, section, date }).select("status");
       const savedAttendance = await Attendance.findOneAndUpdate(
-        { studentId: student._id, date },
+        { studentId: student._id, className, section, date },
         { $set: { studentId: student._id, studentName: student.name, rollNumber: student.rollNumber, className, section, date, status: record.status } },
         { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
       );
@@ -245,10 +250,14 @@ router.delete("/resources/:id", async (req, res) => {
   try {
     const context = await getTeacherContext(req.user);
     if (!context.teacher) return res.status(404).json({ message: "Teacher profile not found." });
-    const resource = await LearningResource.findOneAndDelete({ _id: req.params.id, teacherId: context.teacher._id });
+    if (!context.timetable.length) return res.status(403).json({ message: "No assigned classes." });
+    const resource = await LearningResource.findOneAndDelete({
+      _id: req.params.id, teacherId: context.teacher._id,
+      $or: context.timetable.map(({ className, section, subject }) => ({ className, section, subject }))
+    });
     if (!resource) return res.status(404).json({ message: "Learning material not found or not owned by you." });
     res.json({ message: "Learning material removed successfully." });
-  } catch (error) { res.status(400).json({ message: "Unable to remove learning material." }); }
+  } catch { res.status(400).json({ message: "Unable to remove learning material." }); }
 });
 
 module.exports = router;

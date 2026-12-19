@@ -9,6 +9,8 @@ const timetableSchema = new mongoose.Schema({
     enum: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
   },
   subject: { type: String, required: true, trim: true },
+  // Display name is only a snapshot. Unlinked legacy periods confer no access.
+  teacherId: { type: mongoose.Schema.Types.ObjectId, ref: "Teacher", required: true, index: true },
   teacher: { type: String, required: true, trim: true },
   startTime: { type: String, required: true, match: /^([01]\d|2[0-3]):[0-5]\d$/ },
   endTime: { type: String, required: true, match: /^([01]\d|2[0-3]):[0-5]\d$/ },

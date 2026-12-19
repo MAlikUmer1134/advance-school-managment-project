@@ -10,7 +10,7 @@ The Teacher Portal is available at `/teacher-dashboard` and is restricted to act
 4. Open **User Management** and create a Teacher login account.
 5. The login account name and email must match the Teacher Management profile.
 
-The Teacher Portal finds the teacher profile by the authenticated account email. The timetable's **Teacher** value must match the teacher's name in Teacher Management.
+The Teacher Portal requires an explicit account link to one Teacher Management record. Identity and assignments use record IDs. A matching email or display name alone grants no access.
 
 ## 2. Assign timetable periods
 
@@ -40,6 +40,6 @@ The new `/api/teacher-portal` endpoints require a valid login and teacher role. 
 2. Open Admin > User Management and choose Teacher as the account role.
 3. Select the matching Teacher Management profile. The name and email are filled automatically; create the login with a password of at least 8 characters.
 4. For an existing teacher login, use the `Not linked — select teacher profile` dropdown in the Linked Profile / Student column. The teacher profile email and login email must match.
-5. Restart the backend after updating the project. The Teacher Dashboard now reads the linked Teacher Management profile. Older accounts without a saved link can still fall back to matching by email.
+5. Verify each existing period in Timetable Management. Select the correct teacher for each row marked **link required**, then save. See [the migration checklist](TIMETABLE_SETUP.md).
 
 If the existing teacher login email differs from the Teacher Management email, update one of them so both match before linking.

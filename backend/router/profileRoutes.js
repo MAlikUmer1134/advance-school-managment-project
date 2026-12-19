@@ -66,8 +66,8 @@ router.put("/change-password", async (req, res) => {
     if (!currentPassword || !newPassword || !confirmPassword) {
       return res.status(400).json({ message: "Please complete all password fields." });
     }
-    if (newPassword.length < 8) {
-      return res.status(400).json({ message: "New password must be at least 8 characters long." });
+    if (newPassword.length < 8 || Buffer.byteLength(newPassword) > 72) {
+      return res.status(400).json({ message: "New password must be at least 8 characters and at most 72 bytes." });
     }
     if (newPassword !== confirmPassword) {
       return res.status(400).json({ message: "New password and confirmation do not match." });
@@ -81,8 +81,9 @@ router.put("/change-password", async (req, res) => {
     }
 
     account.password = await bcrypt.hash(newPassword, 12);
+    account.$inc("sessionVersion", 1);
     await account.save();
-    res.status(200).json({ message: "Password changed successfully. Please use your new password next time you log in." });
+    res.status(200).json({ message: "Password changed successfully. Please sign in again." });
   } catch (error) {
     console.error("PASSWORD CHANGE ERROR:", error);
     res.status(500).json({ message: "Password change failed. Please try again." });

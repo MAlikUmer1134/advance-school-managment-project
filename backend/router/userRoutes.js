@@ -13,7 +13,7 @@ router.get("/", async (_req, res) => {
   try {
     const users = await User.find().select("-password").populate("linkedStudentId", "name rollNumber className").populate("linkedStudentIds", "name rollNumber className").populate("linkedTeacherId", "name email subject").sort({ createdAt: -1 });
     res.json(users);
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Unable to load user accounts." });
   }
 });
@@ -29,7 +29,7 @@ router.post("/", async (req, res) => {
     if (!["teacher", "student", "parent"].includes(role)) {
       return res.status(400).json({ message: "Select a valid account role." });
     }
-    if (password.length < 8) return res.status(400).json({ message: "Password must be at least 8 characters." });
+    if (typeof password !== "string" || password.length < 8 || Buffer.byteLength(password) > 72) return res.status(400).json({ message: "Password must be at least 8 characters and at most 72 bytes." });
     const normalizedEmail = email.toLowerCase().trim();
     if (await User.findOne({ email: normalizedEmail })) return res.status(409).json({ message: "This email already has an account." });
 
@@ -40,6 +40,9 @@ router.post("/", async (req, res) => {
       if (!teacherProfile) return res.status(404).json({ message: "Selected Teacher Management profile was not found." });
       if (teacherProfile.email.toLowerCase().trim() !== normalizedEmail) return res.status(400).json({ message: "Teacher login email must match the email saved in Teacher Management." });
       if (teacherProfile.name.trim().toLowerCase() !== name.trim().toLowerCase()) return res.status(400).json({ message: "Teacher account name must match the selected Teacher Management profile." });
+      if (await User.exists({ linkedTeacherId: teacherProfile._id })) {
+        return res.status(409).json({ message: "That teacher already has a linked account." });
+      }
       teacherId = teacherProfile._id;
     }
 
@@ -101,6 +104,8 @@ router.delete("/:id/linked-students/:studentId", async (req, res) => {
     }
 
     const remainingIds = currentIds.filter(value => value !== String(studentId));
+    user.notificationsAfter = new Date();
+    user.$inc("sessionVersion", 1);
     user.linkedStudentIds = remainingIds;
     user.linkedStudentId = remainingIds[0] || null; // keep legacy single-link compatibility
     await user.save();
@@ -133,12 +138,16 @@ router.patch("/:id/link-student", async (req, res) => {
       user.linkedStudentIds = [...new Set([...currentIds, String(student._id)])];
       if (!user.linkedStudentId) user.linkedStudentId = student._id; // supports older parent records
     } else {
+      if (user.linkedStudentId && !user.linkedStudentId.equals(student._id)) {
+        return res.status(409).json({ message: "Existing student links cannot be reassigned." });
+      }
       user.linkedStudentId = student._id;
     }
+    user.$inc("sessionVersion", 1);
     await user.save();
     const safeUser = await User.findById(user._id).select("-password").populate("linkedStudentId", "name rollNumber className").populate("linkedStudentIds", "name rollNumber className").populate("linkedTeacherId", "name email subject");
     res.json({ message: "Student record linked successfully.", user: safeUser });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Unable to link student record." });
   }
 });
@@ -152,8 +161,19 @@ router.patch("/:id/link-teacher", async (req, res) => {
     if (!teacher) return res.status(404).json({ message: "Teacher Management profile not found." });
     if (teacher.email.toLowerCase().trim() !== user.email.toLowerCase().trim()) return res.status(400).json({ message: "Teacher login email must match the Teacher Management email." });
     if (teacher.name.trim().toLowerCase() !== user.name.trim().toLowerCase()) return res.status(400).json({ message: "Teacher login name must match the Teacher Management name." });
-    user.linkedTeacherId = teacher._id;
-    await user.save();
+    if (user.linkedTeacherId && !user.linkedTeacherId.equals(teacher._id)) {
+      return res.status(409).json({ message: "Existing teacher links cannot be reassigned." });
+    }
+    if (await User.exists({ linkedTeacherId: teacher._id, _id: { $ne: user._id } })) {
+      return res.status(409).json({ message: "That teacher already has a linked account." });
+    }
+    if (!user.linkedTeacherId) {
+      const linked = await User.updateOne(
+        { _id: user._id, role: "teacher", linkedTeacherId: null },
+        { $set: { linkedTeacherId: teacher._id }, $inc: { sessionVersion: 1 } }
+      );
+      if (!linked.matchedCount) return res.status(409).json({ message: "Account changed. Refresh and retry." });
+    }
     const safeUser = await User.findById(user._id).select("-password").populate("linkedTeacherId", "name email subject");
     res.json({ message: "Teacher profile linked successfully.", user: safeUser });
   } catch (error) {
@@ -167,10 +187,12 @@ router.patch("/:id/status", async (req, res) => {
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ message: "Account not found." });
     if (user.role === "admin") return res.status(400).json({ message: "Admin account status cannot be changed here." });
-    user.isActive = Boolean(req.body.isActive);
+    if (typeof req.body.isActive !== "boolean") return res.status(400).json({ message: "Invalid status." });
+    user.$inc("sessionVersion", 1);
+    user.isActive = req.body.isActive;
     await user.save();
     res.json({ message: "Account status updated.", isActive: user.isActive });
-  } catch (error) {
+  } catch {
     res.status(500).json({ message: "Unable to update account status." });
   }
 });

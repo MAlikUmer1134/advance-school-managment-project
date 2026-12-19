@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import "./DashboardNotifications.css";
 
-const API = "http://localhost:5000/api/notifications";
+const API = "/api/notifications";
 const adminPaths = {
   applications: "/admin-dashboard/applications", fees: "/admin-dashboard/fees", events: "/admin-dashboard/events",
   timetable: "/admin-dashboard/timetable", attendance: "/admin-dashboard/attendance", results: "/admin-dashboard/results",

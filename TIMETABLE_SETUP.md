@@ -1,31 +1,17 @@
-# Timetable module setup
+# Timetable access and migration
 
-The timetable module adds a weekly class schedule to the existing React + Express + MongoDB project.
+Only administrators can access the school-wide timetable at `/admin-dashboard/timetable` or through `/api/timetable`. Class and school management endpoints also require an administrator. The old public timetable link has been removed. Teachers, parents and students see their authorized schedules inside their dashboards.
 
-## New files
-- `backend/models/Timetable.js` — timetable MongoDB model
-- `backend/router/timetableRoutes.js` — timetable API, validation and admin-only write access
-- `src/TimetableManagement.jsx` — timetable create/edit/view interface
-- `src/TimetableManagement.css` — timetable styles
+## Before enabling existing accounts
 
-## Existing files updated
-- `backend/server.js` — mounts `/api/timetable`
-- `src/App.jsx` — adds `/timetable` and `/admin-dashboard/timetable` routes
-- `src/AdminDashboard.jsx` — adds Timetable in the admin sidebar
-- `src/Login.jsx` — adds a public View Timetable link
-- `src/StudentDashboard.jsx` and `src/TeacherDashboard.jsx` — add timetable links
+1. Back up the account, teacher and timetable collections. Check that each teacher account has one distinct, valid `linkedTeacherId`. Resolve duplicate or incorrect links against authoritative school records. The app refuses ambiguous links. Changing an existing link requires a separately reviewed data correction.
+2. In Admin ? User Management, link each unlinked teacher account to its verified Teacher Management record. Matching name and email are consistency checks during setup only.
+3. In Admin ? Timetable, edit each period marked **link required**. Verify the teacher against the school roster, select the profile, and save. The API stores its ID and a display name. Name-only periods grant no teacher permissions and do not appear as application recipients. Never bulk-link by name or email.
+4. Verify students use the existing combined class and section format, such as `6-A`. Check scheduled periods for overlaps, especially when older rows are still unlinked. Audit historical exam assignments separately. Existing grades and attendance records are preserved.
+5. Use synthetic accounts in a preview to confirm the expected roster, application inbox, attendance and marks for two different sections and two teachers sharing a display name. Test a removed assignment and an unlinked account. Confirm parents can select only linked children.
 
-## Features
-- Admin can create, edit and delete timetable periods.
-- Anyone can open `/timetable`, filter by class, section and day, and print the schedule.
-- Periods store class, section, day, subject, teacher, start/end time and optional room.
-- API rejects overlapping periods for the same class, teacher, or room.
-- Only an authenticated admin can create, edit or delete entries; timetable reading is public.
+The timetable API checks overlapping periods for class, teacher ID and room. The server uses the teacher ID on new writes and ignores client-supplied teacher names. Editing a name does not transfer access.
 
-## Run
-1. Keep your existing `backend/.env` file private. If setting up a fresh copy, copy `.env.example` to `.env` and enter your own MongoDB URI and JWT secret.
-2. In `backend`, run `node server.js`.
-3. In the project root, run `npm install` if dependencies are not installed, then `npm run dev`.
-4. Open `/timetable` to view the schedule. Admin login exposes the management form.
+## Local development
 
-Note: This environment could not complete a Vite production build because the uploaded `node_modules` folder is missing Vite/Rolldown's platform-specific optional native binding. JSX and backend JavaScript syntax checks passed; run `npm install` on your computer to restore the correct dependencies before building.
+Keep real settings in `backend/.env`. See [deployment notes](DEPLOYMENT.md) for configuration. Run the local API in `backend` with `npm run dev` and Vite from the root with `npm run dev`. Use only a disposable database for testing.

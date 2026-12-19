@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import "./TeacherPayroll.css";
-const API="http://localhost:5000/api";
+const API="/api";
 const money=n=>`Rs. ${Number(n||0).toLocaleString("en-PK")}`;
 export default function TeacherPayroll(){
  const [teachers,setTeachers]=useState([]),[salaries,setSalaries]=useState([]),[payables,setPayables]=useState([]),[attendanceRecords,setAttendanceRecords]=useState([]),[month,setMonth]=useState(new Date().toISOString().slice(0,7)),[tab,setTab]=useState("salary"),[msg,setMsg]=useState(""),[loading,setLoading]=useState(false);
  const [attendance,setAttendance]=useState({teacherId:"",date:new Date().toISOString().slice(0,10),status:"Present",note:""});
  const [payable,setPayable]=useState({teacherId:"",title:"",amount:"",dueDate:"",notes:""});
  const [payment,setPayment]=useState({id:"",amount:"",note:"",kind:"salary"});
- const request=async(path,opts={})=>{const r=await fetch(`${API}${path}`,{headers:{"Content-Type":"application/json",Authorization:`Bearer ${sessionStorage.getItem("token")||""}`,...(opts.headers||{})},...opts});const d=await r.json();if(!r.ok)throw new Error(d.message||"Request failed");return d;};
+ const request=async(path,opts={})=>{const r=await fetch(`${API}${path}`,{headers:{"Content-Type":"application/json",...(opts.headers||{})},...opts});const d=await r.json();if(!r.ok)throw new Error(d.message||"Request failed");return d;};
  const load=async()=>{try{setLoading(true);const [t,s,p,a]=await Promise.all([request("/teachers"),request(`/teacher-payroll/salaries?month=${month}`),request("/teacher-payroll/payables"),request(`/teacher-payroll/attendance?month=${month}`)]);setTeachers(t.teachers||[]);setSalaries(s.salaries||[]);setPayables(p.payables||[]);setAttendanceRecords(a.records||[]);}catch(e){setMsg(e.message);}finally{setLoading(false);}};
  useEffect(()=>{load();},[month]);
  const totals=useMemo(()=>salaries.reduce((a,s)=>({net:a.net+(s.netSalary||0),paid:a.paid+(s.paidAmount||0),pending:a.pending+((s.netSalary||0)-(s.paidAmount||0))}),{net:0,paid:0,pending:0}),[salaries]);

@@ -17,7 +17,7 @@ async function main(){
   const teacher=await model('Teacher').create({name:['Sana Ahmed','Ahmed Raza','Maha Ali'][c],email:`teacher${c+1}@learnova.example`,phone:'03000000000',subject,qualification:'Masters',monthlySalary:45000+c*5000,employmentType:'Full-time',joiningDate:new Date(year,0,1)});
   await account(teacher.name,teacher.email,'teacher',{linkedTeacherId:teacher._id});
   await model('Class').create({className,section,classTeacher:teacher.name,roomNumber:String(101+c),capacity:30});
-  for(const day of ['Monday','Tuesday','Wednesday','Thursday','Friday'])await model('Timetable').create({className,section,day,subject,teacher:teacher.name,startTime:'08:00',endTime:'08:45',roomNumber:String(101+c)});
+  for(const day of ['Monday','Tuesday','Wednesday','Thursday','Friday'])await model('Timetable').create({className,section,day,subject,teacherId:teacher._id,teacher:teacher.name,startTime:'08:00',endTime:'08:45',roomNumber:String(101+c)});
   const exam=await model('Exam').create({examName:'Term Assessment',subject,className,section,examDate:now,totalMarks:100,teacherIds:[teacher._id]});
   for(let j=0;j<4;j++){
    const i=c*4+j,student=await model('Student').create({name:names[i],email:`student${i+1}@learnova.example`,rollNumber:`LN-${1001+i}`,className:`${className}-${section}`,monthlyFee:6000+c*500});

@@ -4,7 +4,7 @@ import "./TimetableManagement.css";
 
 const API = "/api";
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const emptyForm = { className: "", section: "", day: "Monday", subject: "", teacher: "", startTime: "08:00", endTime: "08:40", roomNumber: "" };
+const emptyForm = { className: "", section: "", day: "Monday", subject: "", teacherId: "", startTime: "08:00", endTime: "08:40", roomNumber: "" };
 
 export default function TimetableManagement() {
   const [entries, setEntries] = useState([]);
@@ -71,7 +71,7 @@ export default function TimetableManagement() {
 
   const editEntry = (item) => {
     setEditingId(item._id);
-    setForm({ className: item.className, section: item.section, day: item.day, subject: item.subject, teacher: item.teacher, startTime: item.startTime, endTime: item.endTime, roomNumber: item.roomNumber || "" });
+    setForm({ className: item.className, section: item.section, day: item.day, subject: item.subject, teacherId: item.teacherId || "", startTime: item.startTime, endTime: item.endTime, roomNumber: item.roomNumber || "" });
     setMessage(""); setError(""); window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -106,7 +106,7 @@ export default function TimetableManagement() {
           <label>Section *<select value={form.section} onChange={e => updateForm("section", e.target.value)} required disabled={!form.className}><option value="">Select section</option>{sections.map(section => <option key={section} value={section}>{section}</option>)}</select></label>
           <label>Day *<select value={form.day} onChange={e => updateForm("day", e.target.value)}>{DAYS.map(day => <option key={day}>{day}</option>)}</select></label>
           <label>Subject *<input value={form.subject} onChange={e => updateForm("subject", e.target.value)} placeholder="e.g. Mathematics" required /></label>
-          <label>Teacher *<select value={form.teacher} onChange={e => updateForm("teacher", e.target.value)} required><option value="">Select teacher</option>{teachers.map(t => <option key={t._id} value={t.name}>{t.name} — {t.subject}</option>)}</select></label>
+          <label>Teacher *<select value={form.teacherId} onChange={e => updateForm("teacherId", e.target.value)} required><option value="">Select teacher</option>{teachers.map(t => <option key={t._id} value={t._id}>{t.name} ({t.email}) — {t.subject}</option>)}</select></label>
           <label>Start Time *<input type="time" value={form.startTime} onChange={e => updateForm("startTime", e.target.value)} required /></label>
           <label>End Time *<input type="time" value={form.endTime} onChange={e => updateForm("endTime", e.target.value)} required /></label>
           <label>Room Number<input value={form.roomNumber} onChange={e => updateForm("roomNumber", e.target.value)} placeholder="Optional" /></label>
@@ -122,7 +122,7 @@ export default function TimetableManagement() {
           <label>Section<select value={filterSection} onChange={e => setFilterSection(e.target.value)}><option>All</option>{filterSections.map(s => <option key={s}>{s}</option>)}</select></label>
           <label>Day<select value={filterDay} onChange={e => setFilterDay(e.target.value)}><option>All</option>{DAYS.map(d => <option key={d}>{d}</option>)}</select></label>
         </div>
-        {loading ? <p className="tt-empty">Loading timetable...</p> : filteredEntries.length === 0 ? <p className="tt-empty">No timetable periods found for this selection.</p> : <div className="tt-table-wrap"><table className="tt-table"><thead><tr><th>Day</th><th>Time</th><th>Class</th><th>Subject</th><th>Teacher</th><th>Room</th>{isAdmin && <th>Actions</th>}</tr></thead><tbody>{filteredEntries.map(item => <tr key={item._id}><td><strong>{item.day}</strong></td><td>{item.startTime} – {item.endTime}</td><td>{item.className} ({item.section})</td><td>{item.subject}</td><td>{item.teacher}</td><td>{item.roomNumber || "—"}</td>{isAdmin && <td className="tt-actions"><button onClick={() => editEntry(item)}>Edit</button><button className="tt-delete" onClick={() => deleteEntry(item._id)}>Delete</button></td>}</tr>)}</tbody></table></div>}
+        {loading ? <p className="tt-empty">Loading timetable...</p> : filteredEntries.length === 0 ? <p className="tt-empty">No timetable periods found for this selection.</p> : <div className="tt-table-wrap"><table className="tt-table"><thead><tr><th>Day</th><th>Time</th><th>Class</th><th>Subject</th><th>Teacher</th><th>Room</th>{isAdmin && <th>Actions</th>}</tr></thead><tbody>{filteredEntries.map(item => <tr key={item._id}><td><strong>{item.day}</strong></td><td>{item.startTime} – {item.endTime}</td><td>{item.className} ({item.section})</td><td>{item.subject}</td><td>{item.teacher}{!item.teacherId && " (link required)"}</td><td>{item.roomNumber || "—"}</td>{isAdmin && <td className="tt-actions"><button onClick={() => editEntry(item)}>Edit</button><button className="tt-delete" onClick={() => deleteEntry(item._id)}>Delete</button></td>}</tr>)}</tbody></table></div>}
       </section>
     </main>
   </div>;

@@ -51,7 +51,7 @@ export default function AccountSettings({ role = "user" }) {
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Password change failed.");
       setPassword({ currentPassword: "", newPassword: "", confirmPassword: "" });
-      toast("Password changed successfully. Use your new password next time you log in.", "success");
+      toast("Password changed successfully. Please sign in again.", "success");
     } catch (error) { toast(error.message, "error"); }
     finally { setSavingPassword(false); }
   };

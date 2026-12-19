@@ -1,8 +1,7 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import "./UXProvider.css";
 
-const UXContext = createContext(null);
-export const useUX = () => useContext(UXContext);
+import { UXContext } from "./hooks/useUX";
 
 export default function UXProvider({ children }) {
   const [toasts, setToasts] = useState([]);

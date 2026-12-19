@@ -1,3 +1,4 @@
+import EventPhoto from "./EventPhoto";
 import { useEffect, useMemo, useState } from "react";
 import AccountSettings from "./AccountSettings";
 import { useNavigate } from "react-router-dom";
@@ -100,7 +101,7 @@ export default function ParentDashboard() {
 
     if (active === "applications") return <ApplicationCenter role="parent" studentId={student?._id || ""} studentName={student?.name || ""} children={data?.children || []} />;
 
-    if (active === "events") return <section className="student-panel"><div className="student-panel-heading"><div><h3>School Events</h3><p>Published events and activities for your class</p></div></div><div className="student-events-grid">{data.events.map(event => <article key={event._id}>{event.photos?.[0]?.url ? <img src={event.photos[0].url} alt={event.title}/> : <div className="student-event-placeholder">✦</div>}<div><small>{event.category} · {dateLabel(event.eventDate)}</small><h4>{event.title}</h4><p>{event.description}</p><span>⌖ {event.venue}</span></div></article>)}</div>{!data.events.length && <p className="student-empty">No published events for your class right now.</p>}</section>;
+    if (active === "events") return <section className="student-panel"><div className="student-panel-heading"><div><h3>School Events</h3><p>Published events and activities for your class</p></div></div><div className="student-events-grid">{data.events.map(event => <article key={event._id}>{event.photos?.length ? event.photos.map(photo => <EventPhoto key={photo.filename} src={photo.url} alt={event.title}/>) : <div className="student-event-placeholder">✦</div>}<div><small>{event.category} · {dateLabel(event.eventDate)}</small><h4>{event.title}</h4><p>{event.description}</p><span>⌖ {event.venue}</span></div></article>)}</div>{!data.events.length && <p className="student-empty">No published events for your class right now.</p>}</section>;
     return null;
   };
 

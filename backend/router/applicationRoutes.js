@@ -1,3 +1,4 @@
+const { inboxScope } = require("../utils/accountAccess");
 const express = require("express");
 const mongoose = require("mongoose");
 const requireAuth = require("../middleware/requireAuth");
@@ -29,10 +30,10 @@ router.get("/options", async (req, res) => {
     if (!student) return res.status(409).json({ message: "Student profile is not linked to this account." });
     const { className, section } = classParts(student.className);
     const periods = await Timetable.find({ className, section });
-    const names = [...new Set(periods.map(x => x.teacher).filter(Boolean))];
-    const teachers = await Teacher.find({ name: { $in: names } }).select("_id name email").sort({ name: 1 });
+    const ids = periods.map(x => x.teacherId).filter(Boolean);
+    const teachers = await Teacher.find({ _id: { $in: ids } }).select("_id name").sort({ name: 1 });
     res.json({ teachers, student: { _id: student._id, name: student.name, className: student.className } });
-  } catch (e) { res.status(500).json({ message: "Unable to load application recipients." }); }
+  } catch { res.status(500).json({ message: "Unable to load application recipients." }); }
 });
 
 router.post("/", async (req, res) => {
@@ -43,7 +44,7 @@ router.post("/", async (req, res) => {
     if (!["Leave", "Fee Concession", "Complaint", "Request", "Other"].includes(category)) return res.status(400).json({ message: "Invalid application category." });
     let student = null, receiverTeacher = null, receiverRole = "admin", receiverName = "School Admin";
     if (req.user.role === "teacher") {
-      const teacher = req.user.linkedTeacherId ? await Teacher.findById(req.user.linkedTeacherId) : await Teacher.findOne({ email: req.user.email.toLowerCase() });
+      const teacher = await Teacher.findById(req.user.linkedTeacherId);
       if (!teacher) return res.status(404).json({ message: "Teacher profile not found." });
       receiverRole = "admin";
       const admin = await User.findOne({ role: "admin", isActive: true }).select("name").sort({ createdAt: 1 });
@@ -62,14 +63,14 @@ router.post("/", async (req, res) => {
       const { className, section } = classParts(student.className);
       const teacher = await Teacher.findById(receiverTeacherId);
       if (!teacher) return res.status(404).json({ message: "Selected teacher was not found." });
-      const assigned = await Timetable.exists({ className, section, teacher: teacher.name });
+      const assigned = await Timetable.exists({ className, section, teacherId: teacher._id });
       if (!assigned) return res.status(403).json({ message: "You can send applications only to a teacher assigned to your class." });
       receiverTeacher = teacher; receiverRole = "teacher"; receiverName = teacher.name;
     } else return res.status(403).json({ message: "This account cannot submit applications." });
 
     const app = await Application.create({ applicantUserId: req.user._id, applicantName: req.user.name, applicantRole: req.user.role, studentId: student?._id || null, studentName: student?.name || "", category, subject: subject.trim(), message: message.trim(), attachmentUrl, receiverRole, receiverTeacherId: receiverTeacher?._id || null, receiverName, status: "Pending", history: [{ action: "Submitted", note: "Application submitted successfully.", byUserId: req.user._id, byName: req.user.name, byRole: req.user.role }] });
     let recipientUsers = [];
-    if (receiverRole === "teacher") recipientUsers = await User.find({ role: "teacher", isActive: true, $or: [{ linkedTeacherId: receiverTeacher._id }, { email: String(receiverTeacher.email || "").toLowerCase() }] }).select("_id");
+    if (receiverRole === "teacher") recipientUsers = await User.find({ role: "teacher", isActive: true, linkedTeacherId: receiverTeacher._id }).select("_id");
     else recipientUsers = await User.find({ role: "admin", isActive: true }).select("_id");
     await notify(recipientUsers.map(x => x._id), "New application received", `${req.user.name} submitted: ${app.subject}`, app._id);
     res.status(201).json({ message: "Application submitted successfully.", application: app });
@@ -81,7 +82,7 @@ router.get("/mine", async (req, res) => {
     const query = { applicantUserId: req.user._id };
     const apps = await Application.find(query).sort({ createdAt: -1 }).limit(200);
     res.json(apps);
-  } catch (e) { res.status(500).json({ message: "Unable to load your applications." }); }
+  } catch { res.status(500).json({ message: "Unable to load your applications." }); }
 });
 
 router.get("/inbox", async (req, res) => {
@@ -89,12 +90,12 @@ router.get("/inbox", async (req, res) => {
     let query;
     if (req.user.role === "admin") query = { receiverRole: "admin" };
     else if (req.user.role === "teacher") {
-      const teacher = req.user.linkedTeacherId ? await Teacher.findById(req.user.linkedTeacherId) : await Teacher.findOne({ email: req.user.email.toLowerCase() });
+      const teacher = await Teacher.findById(req.user.linkedTeacherId);
       if (!teacher) return res.status(404).json({ message: "Teacher profile not found." });
       query = { receiverRole: "teacher", receiverTeacherId: teacher._id };
     } else return res.status(403).json({ message: "Only teachers and admins can access the application inbox." });
     res.json(await Application.find(query).sort({ createdAt: -1 }).limit(500));
-  } catch (e) { res.status(500).json({ message: "Unable to load application inbox." }); }
+  } catch { res.status(500).json({ message: "Unable to load application inbox." }); }
 });
 
 router.get("/pending-count", async (req, res) => {
@@ -102,12 +103,12 @@ router.get("/pending-count", async (req, res) => {
     let query;
     if (req.user.role === "admin") query = { receiverRole: "admin", status: { $in: ["Pending", "Forwarded"] } };
     else if (req.user.role === "teacher") {
-      const teacher = req.user.linkedTeacherId ? await Teacher.findById(req.user.linkedTeacherId) : await Teacher.findOne({ email: req.user.email.toLowerCase() });
+      const teacher = await Teacher.findById(req.user.linkedTeacherId);
       if (!teacher) return res.status(404).json({ message: "Teacher profile not found." });
       query = { receiverRole: "teacher", receiverTeacherId: teacher._id, status: "Pending" };
     } else return res.json({ count: 0 });
     res.json({ count: await Application.countDocuments(query) });
-  } catch (error) { res.status(500).json({ message: "Unable to load pending application count." }); }
+  } catch { res.status(500).json({ message: "Unable to load pending application count." }); }
 });
 
 router.patch("/:id/respond", async (req, res) => {
@@ -119,7 +120,7 @@ router.patch("/:id/respond", async (req, res) => {
     const app = await Application.findById(req.params.id);
     if (!app) return res.status(404).json({ message: "Application not found." });
     if (req.user.role === "teacher") {
-      const teacher = req.user.linkedTeacherId ? await Teacher.findById(req.user.linkedTeacherId) : await Teacher.findOne({ email: req.user.email.toLowerCase() });
+      const teacher = await Teacher.findById(req.user.linkedTeacherId);
       if (!teacher || app.receiverRole !== "teacher" || String(app.receiverTeacherId) !== String(teacher._id)) return res.status(403).json({ message: "This application is not assigned to you." });
     } else if (req.user.role === "admin") {
       if (app.receiverRole !== "admin") return res.status(403).json({ message: "This application is not in the admin inbox." });
@@ -157,19 +158,19 @@ router.post("/:id/appeal", async (req, res) => {
     const admins = await User.find({ role: "admin", isActive: true }).select("_id");
     await notify(admins.map(x => x._id), "Application appeal received", `${app.applicationNumber} has been appealed for admin review.`, app._id);
     res.json({ message: "Your appeal has been sent to the Admin.", application: app });
-  } catch (e) { res.status(500).json({ message: "Unable to submit appeal." }); }
+  } catch { res.status(500).json({ message: "Unable to submit appeal." }); }
 });
 
 router.get("/notifications", async (req, res) => {
-  try { const items = await Notification.find({ userId: req.user._id, $or: [{ section: "applications" }, { applicationId: { $ne: null } }] }).sort({ createdAt: -1 }).limit(30); res.json(items); }
-  catch (e) { res.status(500).json({ message: "Unable to load notifications." }); }
+  try { const items = await Notification.find({ ...inboxScope(req.user), $or: [{ section: "applications" }, { applicationId: { $ne: null } }] }).sort({ createdAt: -1 }).limit(30); res.json(items); }
+  catch { res.status(500).json({ message: "Unable to load notifications." }); }
 });
 
 router.patch("/notifications/:id/read", async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ message: "Invalid notification." });
     const item = await Notification.findOneAndUpdate(
-      { _id: req.params.id, userId: req.user._id },
+      { _id: req.params.id, ...inboxScope(req.user) },
       { $set: { isRead: true } },
       { new: true }
     );
@@ -192,10 +193,10 @@ router.patch("/:id/update", async (req, res) => {
     if (attachmentUrl) { let u; try { u = new URL(attachmentUrl); } catch { return res.status(400).json({ message: "Attachment must be a valid web link." }); } if (!["http:", "https:"].includes(u.protocol)) return res.status(400).json({ message: "Only HTTP/HTTPS links are allowed." }); }
     app.subject = subject.trim(); app.message = message.trim(); app.attachmentUrl = attachmentUrl; app.status = "Pending"; app.response = "Applicant updated the application.";
     addHistory(app, "Updated & Resubmitted", "Applicant updated the requested information.", req.user); await app.save();
-    let recipients = []; if (app.receiverRole === "teacher") recipients = await User.find({ role: "teacher", isActive: true, $or: [{ linkedTeacherId: app.receiverTeacherId }, { email: String((await Teacher.findById(app.receiverTeacherId))?.email || "").toLowerCase() }] }).select("_id"); else recipients = await User.find({ role: "admin", isActive: true }).select("_id");
+    let recipients = []; if (app.receiverRole === "teacher") recipients = await User.find({ role: "teacher", isActive: true, linkedTeacherId: app.receiverTeacherId }).select("_id"); else recipients = await User.find({ role: "admin", isActive: true }).select("_id");
     await notify(recipients.map(x => x._id), "Application updated", `${app.applicationNumber} has been updated and resubmitted.`, app._id);
     res.json({ message: "Application updated and resubmitted successfully.", application: app });
-  } catch (e) { res.status(500).json({ message: "Unable to update application." }); }
+  } catch { res.status(500).json({ message: "Unable to update application." }); }
 });
 
 module.exports = router;

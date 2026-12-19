@@ -1,3 +1,4 @@
+import EventPhoto from "./EventPhoto";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "./PublicEvents.css";
@@ -57,7 +58,7 @@ export default function ParentDashboard() {
           <div className="parent-event-grid">{visibleEvents.map(event => (
             <article className="parent-event-card" key={event._id}>
               <button className="parent-event-image" onClick={() => setSelected(event)} aria-label={`View ${event.title}`}>
-                {event.photos?.[0]?.url ? <img src={event.photos[0].url} alt={event.title} /> : <div className="parent-image-placeholder"><span>✦</span><small>{event.category}</small></div>}
+                {event.photos?.[0]?.url ? <EventPhoto src={event.photos[0].url} alt={event.title} /> : <div className="parent-image-placeholder"><span>✦</span><small>{event.category}</small></div>}
                 <span className="parent-image-count">▧ {event.photos?.length || 0}</span>
               </button>
               <div className="parent-event-card-body"><div className="parent-event-meta"><span>{event.category} · {event.className || "All Classes"}</span><span>{new Date(event.eventDate).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</span></div><h3>{event.title}</h3><p className="parent-event-description">{event.description}</p><div className="parent-event-location">⌖ {event.venue}</div><button className="parent-read-more" onClick={() => setSelected(event)}>Explore event <span>↗</span></button></div>
@@ -67,7 +68,7 @@ export default function ParentDashboard() {
       </section>
       <footer className="parent-events-footer"><div className="parent-footer-mark">✦</div><div><strong>Every child. Every achievement. Every memory.</strong><p>Thank you for being part of our school community.</p></div><Link to="/">School Portal</Link></footer>
 
-      {selected && <div className="parent-event-modal-backdrop" role="presentation" onClick={() => setSelected(null)}><section className="parent-event-modal" role="dialog" aria-modal="true" aria-label={selected.title} onClick={e => e.stopPropagation()}><button className="parent-modal-close" onClick={() => setSelected(null)}>×</button><div className="parent-modal-heading"><span>{selected.category} · {new Date(selected.eventDate).toLocaleDateString()}</span><h2>{selected.title}</h2><p>{selected.venue}{selected.startTime ? ` · ${formatTime(selected.startTime)}` : ""}{selected.endTime ? ` – ${formatTime(selected.endTime)}` : ""}</p></div><p className="parent-modal-description">{selected.description}</p>{selected.highlights?.length > 0 && <div className="parent-modal-highlights"><h3>Event highlights</h3><ul>{selected.highlights.map((point, i) => <li key={i}>{point}</li>)}</ul></div>}{selected.photos?.length > 0 && <div className="parent-modal-gallery"><h3>Photo gallery</h3><div>{selected.photos.map(photo => <img key={photo.filename} src={photo.url} alt={`${selected.title} photo`} />)}</div></div>}</section></div>}
+      {selected && <div className="parent-event-modal-backdrop" role="presentation" onClick={() => setSelected(null)}><section className="parent-event-modal" role="dialog" aria-modal="true" aria-label={selected.title} onClick={e => e.stopPropagation()}><button className="parent-modal-close" onClick={() => setSelected(null)}>×</button><div className="parent-modal-heading"><span>{selected.category} · {new Date(selected.eventDate).toLocaleDateString()}</span><h2>{selected.title}</h2><p>{selected.venue}{selected.startTime ? ` · ${formatTime(selected.startTime)}` : ""}{selected.endTime ? ` – ${formatTime(selected.endTime)}` : ""}</p></div><p className="parent-modal-description">{selected.description}</p>{selected.highlights?.length > 0 && <div className="parent-modal-highlights"><h3>Event highlights</h3><ul>{selected.highlights.map((point, i) => <li key={i}>{point}</li>)}</ul></div>}{selected.photos?.length > 0 && <div className="parent-modal-gallery"><h3>Photo gallery</h3><div>{selected.photos.map(photo => <EventPhoto key={photo.filename} src={photo.url} alt={`${selected.title} photo`} />)}</div></div>}</section></div>}
     </main>
   );
 }

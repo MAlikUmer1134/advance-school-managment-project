@@ -177,7 +177,7 @@ export default function Login() {
           </div>
 
           <p className="contact-text">
-            Want to check your class schedule? <Link to="/timetable">View Timetable</Link>
+            Sign in to view your class schedule.
           </p>
 
           <p className="contact-text">

@@ -4,7 +4,6 @@ const router = express.Router();
 
 const Exam = require("../models/Exam");
 const Timetable = require("../models/Timetable");
-const Teacher = require("../models/Teacher");
 const Student = require("../models/Student");
 const { notifyUsers, usersForStudents } = require("../utils/notifications");
 
@@ -16,11 +15,10 @@ async function notifyExam(exam, title = "New exam scheduled") {
 }
 
 async function findAssignedTeacherIds(className, section, subject) {
-  const periods = await Timetable.find({ className, section }).select("teacher subject");
-  const names = [...new Set(periods.filter(item => (item.subject || "").toLowerCase() === String(subject).toLowerCase()).map(item => item.teacher).filter(Boolean))];
-  if (!names.length) return [];
-  const teachers = await Teacher.find({ name: { $in: names } }).select("_id");
-  return teachers.map(item => item._id);
+  const periods = await Timetable.find({ className, section }).select("teacherId subject");
+  return [...new Set(periods.filter(item => item.teacherId &&
+    item.subject.toLowerCase() === String(subject).toLowerCase()).map(item => String(item.teacherId)))];
+
 }
 
 // ADD NEW EXAM

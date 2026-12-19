@@ -51,7 +51,7 @@ router.get("/", async (req, res) => {
     const accounts = await User.find({ role: "teacher", linkedTeacherId: { $in: teachers.map(t => t._id) } }).select("linkedTeacherId isActive").lean();
     const status = new Map(accounts.map(a => [String(a.linkedTeacherId), a.isActive ? "Active" : "Inactive"]));
     res.json({ message: "Teachers fetched successfully", teachers: teachers.map(t => ({ ...t, loginStatus: status.get(String(t._id)) || "No account" })) });
-  } catch (error) { res.status(500).json({ message: "Failed to fetch teachers" }); }
+  } catch { res.status(500).json({ message: "Failed to fetch teachers" }); }
 });
 router.put("/:id", async (req, res) => {
   try {
@@ -64,7 +64,7 @@ router.delete("/:id", async (req, res) => {
   try {
     const teacher = await Teacher.findById(req.params.id);
     if (!teacher) fail("Teacher not found", 404);
-    await User.updateMany({ role: "teacher", linkedTeacherId: teacher._id }, { $set: { isActive: false, linkedTeacherId: null } });
+    await User.updateMany({ role: "teacher", linkedTeacherId: teacher._id }, { $set: { isActive: false, linkedTeacherId: null }, $inc: { sessionVersion: 1 } });
     await teacher.deleteOne();
     res.json({ message: "Teacher deleted successfully" });
   } catch (error) { respondError(res, error); }

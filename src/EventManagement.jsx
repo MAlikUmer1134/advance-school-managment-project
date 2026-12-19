@@ -1,3 +1,4 @@
+import EventPhoto from "./EventPhoto";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "./EventManagement.css";
@@ -12,6 +13,7 @@ const emptyForm = {
 export default function EventManagement() {
   const [events, setEvents] = useState([]);
   const [form, setForm] = useState(emptyForm);
+  const [photoStorageAvailable, setPhotoStorageAvailable] = useState(false);
   const [photos, setPhotos] = useState([]);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -27,6 +29,7 @@ export default function EventManagement() {
       const response = await fetch(`${API}/events`, { headers });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Could not load events.");
+      setPhotoStorageAvailable(data.photoStorageAvailable === true);
       setEvents(data.events || []);
     } catch (err) { setError(err.message); }
     finally { setLoading(false); }
@@ -45,20 +48,44 @@ export default function EventManagement() {
     }
     try {
       setSaving(true);
-      const imageData = await Promise.all(Array.from(photos).map(file => new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve({ name: file.name, type: file.type, data: reader.result });
-        reader.onerror = () => reject(new Error(`Could not read ${file.name}`));
-        reader.readAsDataURL(file);
-      })));
-      const response = await fetch(`${API}/events${editingId ? `/${editingId}` : ""}`, {
-        method: editingId ? "PUT" : "POST",
-        headers: { ...headers, "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, images: imageData })
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.message || "Unable to save event.");
-      setNotice(data.message); resetForm(); await loadEvents();
+      const existing = events.find(event => event._id === editingId);
+      if (photos.length + (existing?.photos?.length || 0) > 10 ||
+          photos.some(file => file.size > 2 * 1024 * 1024)) {
+        throw new Error("Use at most 10 photos per event, each 2 MB or smaller.");
+      }
+      // One base64 image per request stays below the default function body limit.
+      // Apply audience changes before attaching any photos to an existing event.
+      let id = editingId;
+      let saved = 0;
+      try {
+        for (let index = 0; index < Math.max(1, photos.length); index++) {
+          const file = photos[index];
+          const images = file ? [await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve({ type: file.type, data: reader.result });
+            reader.onerror = () => reject(new Error("Could not read photo."));
+            reader.readAsDataURL(file);
+          })] : [];
+          const response = await fetch(API + "/events" + (id ? "/" + id : ""), {
+            method: id ? "PUT" : "POST",
+            headers: { ...headers, "Content-Type": "application/json" },
+            body: JSON.stringify(index === 0 ? { ...form, images } : { images })
+          });
+          const data = await response.json();
+          if (!response.ok) throw new Error(data.message || "Unable to save event.");
+          id = data.event._id;
+          saved++;
+        }
+      } catch (err) {
+        if (saved) {
+          setEditingId(id);
+          setPhotos(photos.slice(saved));
+          await loadEvents();
+          throw new Error("Event saved with " + saved + " new photos. Retry the remaining photos. " + err.message);
+        }
+        throw err;
+      }
+      setNotice("Event saved."); resetForm(); await loadEvents();
     } catch (err) { setError(err.message); }
     finally { setSaving(false); }
   };
@@ -85,12 +112,21 @@ export default function EventManagement() {
     } catch (err) { setError(err.message); }
   };
 
+  const retryCleanup = async event => {
+    try {
+      const response = await fetch(API + "/events/" + event._id + "/cleanup", { method: "POST", headers });
+      if (!response.ok) throw new Error("Could not retry cleanup. Refresh and try again.");
+      setNotice((await response.json()).message);
+      await loadEvents();
+    } catch (err) { setError(err.message); }
+  };
+
   const removePhoto = async (event, filename) => {
     try {
       const response = await fetch(`${API}/events/${event._id}/photos/${encodeURIComponent(filename)}`, { method: "DELETE", headers });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message || "Unable to remove photo.");
-      setEvents(current => current.map(item => item._id === event._id ? data.event : item));
+      setNotice(data.message); await loadEvents();
     } catch (err) { setError(err.message); }
   };
 
@@ -115,9 +151,14 @@ export default function EventManagement() {
             <label className="event-field"><span>End time</span><input type="time" name="endTime" value={form.endTime} onChange={updateField} /></label>
             <label className="event-field"><span>Venue *</span><input name="venue" value={form.venue} onChange={updateField} placeholder="School auditorium / Ground" required /></label>
             <label className="event-field"><span>Audience</span><select name="audience" value={form.audience} onChange={updateField}>{["All", "Students", "Parents", "Teachers"].map(v => <option key={v}>{v}</option>)}</select></label>
+            {form.audience === "All" && form.className.trim() === "All Classes" && (
+              <p>Publishing this event will make its details and photos visible to the public.</p>
+            )}
             <label className="event-field"><span>Class / Group</span><input name="className" value={form.className} onChange={updateField} placeholder="All Classes" /></label>
             <label className="event-field full"><span>Event highlights (one point per line)</span><textarea name="highlights" value={form.highlights} onChange={updateField} placeholder={"Student performances\nPrize distribution\nRefreshments for guests"} rows="3" /></label>
-            <label className="event-field full"><span>Event photos (up to 10 images, max 2MB each)</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={e => setPhotos(Array.from(e.target.files || []).slice(0, 10))} /><small>Use clear, respectful photos. JPG, PNG, WEBP and GIF are supported. Each photo must be 2MB or smaller.</small><small>Before publishing children’s photos, make sure the school has the required parent/guardian permission.</small>{photos.length > 0 && <small>{photos.length} new photo(s) selected</small>}</label>
+            {photoStorageAvailable ? (
+              <label className="event-field full"><span>Event photos (up to 10 images, max 2MB each)</span><input type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple onChange={e => setPhotos(Array.from(e.target.files || []).slice(0, 10))} /><small>Use clear, respectful photos. Still JPG, PNG, WEBP and GIF up to 16 megapixels are supported. Each photo must be 2MB or smaller.</small><small>Before publishing children’s photos, make sure the school has the required parent/guardian permission.</small>{photos.length > 0 && <small>{photos.length} new photo(s) selected</small>}</label>
+            ) : <p>Photo storage is unavailable. You can save events without adding photos.</p>}
             <label className="event-field"><span>Visibility</span><select name="status" value={form.status} onChange={updateField}><option>Draft</option><option>Published</option></select><small>Only published events appear in the parent gallery.</small></label>
           </div>
           <div className="event-form-actions"><button className="event-save-btn" type="submit" disabled={saving}>{saving ? "Saving..." : editingId ? "Update Event" : "Create Event"}</button>{editingId && <button className="event-cancel-btn" type="button" onClick={resetForm}>Cancel edit</button>}</div>
@@ -129,10 +170,11 @@ export default function EventManagement() {
         {loading ? <p className="event-empty">Loading events...</p> : events.length === 0 ? <div className="event-empty">No events added yet. Create your first school event above.</div> : (
           <div className="event-admin-list">{events.map(event => (
             <article className="event-admin-item" key={event._id}>
-              <div className="event-admin-thumb">{event.photos?.[0]?.url ? <img src={event.photos[0].url} alt={event.title} /> : <span>🎉</span>}</div>
+              <div className="event-admin-thumb">{event.photos?.[0]?.url ? <EventPhoto src={event.photos[0].url} alt={event.title} /> : <span>🎉</span>}</div>
               <div className="event-admin-info"><div className="event-item-meta"><span>{event.category}</span><span className={event.status === "Published" ? "published" : "draft"}>{event.status}</span></div><h3>{event.title}</h3><p>{new Date(event.eventDate).toLocaleDateString()} · {event.venue} · {event.photos?.length || 0} photos</p></div>
-              <div className="event-item-actions"><button onClick={() => editEvent(event)}>Edit</button><button className="delete" onClick={() => deleteEvent(event)}>Delete</button></div>
-              {event.photos?.length > 0 && <div className="event-existing-photos">{event.photos.map(photo => <div key={photo.filename}><img src={photo.url} alt="Event" /><button type="button" title="Remove photo" onClick={() => removePhoto(event, photo.filename)}>×</button></div>)}</div>}
+              <div className="event-item-actions">{event.cleanupPending && <button onClick={() => retryCleanup(event)}>Retry storage cleanup</button>}
+                <button disabled={event.deletionPending} onClick={() => editEvent(event)}>Edit</button><button className="delete" onClick={() => deleteEvent(event)}>Delete</button></div>
+              {event.photos?.length > 0 && <div className="event-existing-photos">{event.photos.map(photo => <div key={photo.filename}><EventPhoto src={photo.url} alt="Event" /><button type="button" title="Remove photo" onClick={() => removePhoto(event, photo.filename)}>×</button></div>)}</div>}
             </article>
           ))}</div>
         )}

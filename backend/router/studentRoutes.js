@@ -15,8 +15,8 @@ router.post("/", async (req, res) => {
 
     const normalizedEmail = String(email || "").toLowerCase().trim();
     if (createLoginAccount) {
-      if (!accountPassword || accountPassword.length < 8) {
-        return res.status(400).json({ message: "Login password must be at least 8 characters." });
+      if (typeof accountPassword !== "string" || accountPassword.length < 8 || Buffer.byteLength(accountPassword) > 72) {
+        return res.status(400).json({ message: "Login password must be at least 8 characters and at most 72 bytes." });
       }
       if (await User.findOne({ email: normalizedEmail })) {
         return res.status(409).json({ message: "This email already has a login account. You can manage or link it from User Management." });

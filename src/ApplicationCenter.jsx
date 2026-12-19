@@ -77,7 +77,7 @@ export default function ApplicationCenter({ role, studentId = "", studentName = 
   };
 
   const markRead = async item => {
-    try { await fetch(`${API}/notifications/${item._id}/read`, { method: "PATCH", headers }); setNotifications(items => items.map(n => n._id === item._id ? { ...n, isRead: true } : n)); } catch {}
+    try { await fetch(`${API}/notifications/${item._id}/read`, { method: "PATCH", headers }); setNotifications(items => items.map(n => n._id === item._id ? { ...n, isRead: true } : n)); } catch { /* Leave the notification unread until the next refresh. */ }
   };
 
   const updateApplication = async app => {

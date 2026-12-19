@@ -27,7 +27,6 @@ function App() {
       <Routes>
         <Route path="/" element={<Login />} />
         {/* Public read-only pages */}
-        <Route path="/timetable" element={<TimetableManagement />} />
         <Route path="/events" element={<PublicEvents />} />
 
         {/* Admin-only pages */}

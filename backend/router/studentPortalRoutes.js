@@ -26,7 +26,7 @@ router.get("/me", requireAuth, async (req, res) => {
       Attendance.find({ studentId: student._id }).sort({ date: -1 }).limit(100),
       Fee.find({ studentId: student._id }).sort({ year: -1, createdAt: -1 }),
       Result.find({ studentId: student._id }).sort({ createdAt: -1 }),
-      Timetable.find({ className: timetableClass, ...(section ? { section } : {}) }).sort({ day: 1, startTime: 1 }),
+      section ? Timetable.find({ className: timetableClass, section }).select("className section subject teacher day startTime endTime roomNumber").sort({ day: 1, startTime: 1 }) : [],
       Event.find({ status: "Published", audience: { $in: ["All", "Students"] }, $or: [{ className: "All Classes" }, { className: timetableClass }] }).sort({ eventDate: 1 }).limit(12),
       Exam.find({ className: timetableClass, section }).sort({ examDate: 1 }),
       LearningResource.find({ className: timetableClass, section, isPublished: true }).sort({ createdAt: -1 })
