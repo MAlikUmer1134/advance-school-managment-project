@@ -1,0 +1,5 @@
+const test=require('node:test'),assert=require('node:assert/strict');
+const client=()=>import('../../src/reportApi.mjs');
+test('report request includes admin bearer token and selected month',async()=>{const {loadReport}=await client();const data=await loadReport('2026-12','test-token',undefined,async(url,opts)=>{assert.equal(url,'/api/reports?month=2026-12');assert.equal(opts.headers.Authorization,'Bearer test-token');return new Response(JSON.stringify({classes:[]}))});assert.deepEqual(data.classes,[])});
+test('missing token, expired session and HTML proxy error are handled',async()=>{const {loadReport}=await client();await assert.rejects(loadReport('2026-12',''),/log in/);await assert.rejects(loadReport('2026-12','x',undefined,async()=>new Response('{"message":"Session expired"}',{status:401})),/Session expired/);await assert.rejects(loadReport('2026-12','x',undefined,async()=>new Response('<html>error</html>',{status:502})),/backend/)});
+test('local month uses local calendar',async()=>{const {localMonth}=await client();assert.equal(localMonth(new Date(2026,0,1)),'2026-01')});

@@ -1,0 +1,275 @@
+
+.result-page {
+  padding: 25px;
+  background: #f5f7fb;
+  min-height: 100vh;
+  color: #263247;
+}
+
+.result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.result-header h1 {
+  font-size: 27px;
+  margin: 0 0 6px;
+}
+
+.result-header p {
+  color: #718096;
+  margin: 0;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.result-stat-card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.result-stat-card h3 {
+  font-size: 14px;
+  color: #718096;
+  margin: 0 0 12px;
+}
+
+.result-stat-card h2 {
+  font-size: 25px;
+  margin: 0;
+  color: #263247;
+}
+
+.result-form-card,
+.result-table-card {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+}
+
+.result-form-card h2,
+.result-table-header h2 {
+  font-size: 20px;
+  margin: 0 0 20px;
+}
+
+.result-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+
+.result-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.result-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.result-field input,
+.result-field select,
+.result-table-header input {
+  width: 100%;
+  padding: 11px 12px;
+  border: 1px solid #dce2eb;
+  border-radius: 7px;
+  background: white;
+  color: #263247;
+  font-size: 14px;
+  outline: none;
+}
+
+.result-field input:focus,
+.result-field select:focus,
+.result-table-header input:focus {
+  border-color: #3978e5;
+}
+
+.result-field input:read-only {
+  background: #f8fafc;
+  color: #526078;
+}
+
+.result-field select:disabled {
+  background: #f1f5f9;
+  cursor: not-allowed;
+}
+
+.add-result-btn {
+  margin-top: 22px;
+  padding: 12px 25px;
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.add-result-btn:hover {
+  background: #1d4ed8;
+}
+
+.add-result-btn:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.result-info {
+  color: #b45309;
+  background: #fef3c7;
+  padding: 12px;
+  border-radius: 7px;
+  font-size: 13px;
+  margin-top: 15px;
+}
+
+.result-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.result-table-header h2 {
+  margin: 0;
+}
+
+.result-table-header input {
+  max-width: 280px;
+}
+
+.result-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.result-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.result-table th,
+.result-table td {
+  padding: 14px 12px;
+  text-align: left;
+  border-bottom: 1px solid #edf0f5;
+  font-size: 13px;
+}
+
+.result-table th {
+  background: #f8fafc;
+  color: #526078;
+  font-weight: 600;
+}
+
+.result-table td {
+  color: #374151;
+}
+
+.result-grade {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.grade-aplus,
+.grade-a {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.grade-b {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.grade-c {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.grade-d {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.grade-f {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.result-actions {
+  display: flex;
+  gap: 7px;
+}
+
+.result-edit-btn,
+.result-delete-btn {
+  border: none;
+  padding: 7px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.result-edit-btn {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.result-delete-btn {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+@media (max-width: 1000px) {
+  .result-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .result-form-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .result-page {
+    padding: 15px;
+  }
+
+  .result-stats,
+  .result-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .result-table-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .result-table-header input {
+    max-width: 100%;
+  }
+}

@@ -1,0 +1,295 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.login-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f4f7fc;
+  color: #12284b;
+}
+
+/* Left banner */
+
+.login-banner {
+  padding: 55px 8%;
+  background: linear-gradient(145deg, #214d83, #092447);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.brand-icon {
+  font-size: 43px;
+}
+
+.brand h2 {
+  font-size: 22px;
+  margin: 0 0 8px;
+}
+
+.brand p {
+  color: #c6d8f0;
+  margin: 0;
+  letter-spacing: 1px;
+}
+
+.banner-content {
+  max-width: 520px;
+  margin: 45px 0;
+}
+
+.welcome-tag {
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: #bcdcff;
+  font-weight: bold;
+}
+
+.banner-content h1 {
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.25;
+  margin: 20px 0;
+}
+
+.banner-description {
+  color: #d8e5f5;
+  line-height: 1.8;
+  font-size: 16px;
+}
+
+.feature-list {
+  margin-top: 32px;
+}
+
+.feature-list p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 0;
+  font-size: 15px;
+}
+
+.feature-list span {
+  font-size: 21px;
+}
+
+.banner-footer {
+  color: #c6d8f0;
+  font-size: 13px;
+}
+
+/* Login form area */
+
+.login-main {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 35px;
+}
+
+.login-card {
+  background: white;
+  width: 100%;
+  max-width: 530px;
+  padding: 42px;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(21, 49, 86, 0.09);
+}
+
+.card-logo {
+  font-size: 48px;
+  text-align: center;
+}
+
+.login-card h2 {
+  text-align: center;
+  font-size: 25px;
+  margin: 14px 0 8px;
+}
+
+.subtitle {
+  text-align: center;
+  color: #64748b;
+  margin: 0 0 32px;
+}
+
+.login-card label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin: 18px 0 8px;
+}
+
+.login-card input {
+  width: 100%;
+  height: 49px;
+  border: 1px solid #d6dfeb;
+  border-radius: 8px;
+  padding: 0 14px;
+  font-size: 14px;
+  outline: none;
+  color: #172b4d;
+  background: #fff;
+}
+
+.login-card input:focus {
+  border-color: #2165aa;
+  box-shadow: 0 0 0 3px rgba(33, 101, 170, 0.1);
+}
+
+.password-wrapper {
+  position: relative;
+}
+
+.password-wrapper input {
+  padding-right: 70px;
+}
+
+.toggle-password {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: #205b98;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.login-button {
+  margin-top: 28px;
+  width: 100%;
+  height: 52px;
+  background: linear-gradient(90deg, #1c548f, #15528f);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.login-button:hover {
+  background: #103d70;
+  transform: translateY(-1px);
+}
+
+.login-button span {
+  margin-left: 10px;
+  font-size: 20px;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  color: #8090a8;
+  margin: 28px 0;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  height: 1px;
+  background: #dce4ee;
+  flex: 1;
+}
+
+.contact-text {
+  text-align: center;
+  font-size: 13px;
+  color: #64748b;
+}
+
+.contact-text a {
+  color: #14599c;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.contact-text a:hover {
+  text-decoration: underline;
+}
+
+.security-note {
+  margin-top: 32px;
+  padding: 15px 8px;
+  border-radius: 8px;
+  background: #eff6fd;
+  color: #205b98;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  font-size: 12px;
+}
+
+.separator {
+  color: #9bb5d2;
+}
+
+/* Responsive layout */
+
+@media (max-width: 850px) {
+  .login-page {
+    grid-template-columns: 1fr;
+  }
+
+  .login-banner {
+    min-height: auto;
+    padding: 32px 7%;
+  }
+
+  .banner-content {
+    margin: 35px 0 15px;
+  }
+
+  .banner-content h1 {
+    font-size: 32px;
+  }
+
+  .banner-footer {
+    margin-bottom: 0;
+  }
+
+  .login-main {
+    padding: 28px 18px;
+  }
+}
+
+@media (max-width: 480px) {
+  .login-card {
+    padding: 28px 20px;
+  }
+
+  .login-card h2 {
+    font-size: 21px;
+  }
+
+  .brand h2 {
+    font-size: 17px;
+  }
+
+  .security-note {
+    font-size: 10px;
+  }
+}
