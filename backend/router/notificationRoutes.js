@@ -49,7 +49,7 @@ router.get("/unread-counts", async (req, res) => {
 router.patch("/:id/read", async (req, res) => {
   try {
     if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(400).json({ message: "Invalid notification." });
-    const item = await Notification.findOneAndUpdate({ _id: req.params.id, ...inboxScope(req.user) }, { $set: { isRead: true } }, { new: true });
+    const item = await Notification.findOneAndUpdate({ _id: req.params.id, ...inboxScope(req.user) }, { $set: { isRead: true } }, { returnDocument: "after" });
     if (!item) return res.status(404).json({ message: "Notification not found." });
     res.json(item);
   } catch { res.status(400).json({ message: "Unable to update notification." }); }

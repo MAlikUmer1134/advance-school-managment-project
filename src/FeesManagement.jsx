@@ -1,8 +1,11 @@
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import "./FeesManagement.css";
 
 const API = "/api";
+
+const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const readDueDay = () => Number(localStorage.getItem("schoolFeeDueDay") || 10);
 
 function FeesManagement() {
   const [students, setStudents] = useState([]);
@@ -10,11 +13,10 @@ function FeesManagement() {
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
   const currentDate = new Date();
-  const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const [monthFilter, setMonthFilter] = useState(monthNames[currentDate.getMonth()]);
   const [yearFilter, setYearFilter] = useState(currentDate.getFullYear());
   const [statusFilter, setStatusFilter] = useState("All");
-  const [dueDay, setDueDay] = useState(Number(localStorage.getItem("schoolFeeDueDay") || 10));
+  const [dueDay, setDueDay] = useState(readDueDay);
   const [school, setSchool] = useState({
     schoolName: "",
     address: "",
@@ -34,7 +36,10 @@ function FeesManagement() {
   });
 
   // Load students, generate missing monthly invoices, then load fee records.
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
+    // Only generate invoices on load or explicit refresh, never on field edits.
+    const currentDate = new Date();
+    const dueDay = readDueDay();
     try {
       setLoading(true);
       const token = sessionStorage.getItem("token") || localStorage.getItem("token");
@@ -78,11 +83,11 @@ function FeesManagement() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const getClassInfo = (student) => {
     const value = (student.className || "").trim();

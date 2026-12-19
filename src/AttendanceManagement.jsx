@@ -204,26 +204,17 @@ const filteredStudents = students.filter((student) => {
   };
 
   // Load Existing Attendance for Selected Date
-  const loadExistingAttendance = () => {
-    const saved = {};
-
-    records.forEach((record) => {
-      if (
-        record.date === selectedDate &&
-        record.className === selectedClass &&
-        record.section === selectedSection
-      ) {
-        saved[record.studentId] = record.status;
-      }
-    });
-
-    setAttendance(saved);
-  };
-
   useEffect(() => {
+    const saved = {};
     if (selectedClass && selectedSection && selectedDate) {
-      loadExistingAttendance();
+      for (const record of records) {
+        if (record.date === selectedDate && record.className === selectedClass &&
+            record.section === selectedSection) {
+          saved[record.studentId] = record.status;
+        }
+      }
     }
+    setAttendance(saved);
   }, [selectedClass, selectedSection, selectedDate, records]);
 
   // Search Attendance Records

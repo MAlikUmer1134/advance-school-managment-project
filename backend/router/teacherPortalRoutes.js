@@ -138,7 +138,7 @@ router.post("/attendance", async (req, res) => {
       const savedAttendance = await Attendance.findOneAndUpdate(
         { studentId: student._id, className, section, date },
         { $set: { studentId: student._id, studentName: student.name, rollNumber: student.rollNumber, className, section, date, status: record.status } },
-        { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: "after", runValidators: true, setDefaultsOnInsert: true }
       );
       if (["Absent", "Late"].includes(record.status) && previous?.status !== record.status) {
         const recipients = await usersForStudents([student._id]);
@@ -210,7 +210,7 @@ router.post("/results", async (req, res) => {
     const result = await Result.findOneAndUpdate(
       { studentId: student._id, examId: exam._id },
       { $set: { studentId: student._id, examId: exam._id, studentName: student.name, rollNumber: student.rollNumber, examName: exam.examName, subject: exam.subject, className: exam.className, section: exam.section, totalMarks: exam.totalMarks, obtainedMarks: marks, percentage, grade, remarks: remarks || "" } },
-      { upsert: true, new: true, runValidators: true, setDefaultsOnInsert: true }
+      { upsert: true, returnDocument: "after", runValidators: true, setDefaultsOnInsert: true }
     );
     const recipients = await usersForStudents([student._id]);
     await notifyUsers(recipients.map(user => user._id), { title: "Exam result updated", message: `${exam.examName} result for ${student.name} is available: ${marks}/${exam.totalMarks} (${grade}).`, section: "results", relatedType: "result", relatedId: result._id, actionUrl: "/results" });

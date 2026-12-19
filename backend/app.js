@@ -32,7 +32,8 @@ app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 // Health is a liveness probe. Data routes fail closed until configuration and MongoDB are ready.
 app.use("/api", async (_req, res, next) => {
   try {
-    await connectDatabase();
+    const driver = await connectDatabase();
+    res.locals.database = driver.connection.db;
   } catch {
     return res.status(503).json({ message: "Service temporarily unavailable." });
   }
@@ -40,7 +41,7 @@ app.use("/api", async (_req, res, next) => {
 });
 app.get("/api/ready", async (_req, res) => {
   try {
-    await require("mongoose").connection.db.command({ ping: 1 });
+    await res.locals.database.command({ ping: 1 });
     res.json({ status: "ready" });
   } catch {
     res.status(503).json({ status: "unavailable" });

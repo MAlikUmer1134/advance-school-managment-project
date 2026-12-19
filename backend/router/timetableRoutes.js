@@ -57,7 +57,7 @@ async function savePeriod(req, res) {
     return res.status(409).json({ message: "A period overlaps for this class, teacher or room." });
   }
   const entry = req.params.id
-    ? await Timetable.findByIdAndUpdate(req.params.id, { $set: data }, { new: true, runValidators: true })
+    ? await Timetable.findByIdAndUpdate(req.params.id, { $set: data }, { returnDocument: "after", runValidators: true })
     : await Timetable.create(data);
   if (!entry) return res.status(404).json({ message: "Timetable entry not found." });
   await notifyTimetable(entry, req.params.id ? "Timetable updated" : "New timetable period");

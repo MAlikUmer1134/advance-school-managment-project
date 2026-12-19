@@ -70,7 +70,7 @@ router.put("/", async (req, res) => {
       {},
       { schoolName, address, phone, email },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
         upsert: true,
         setDefaultsOnInsert: true

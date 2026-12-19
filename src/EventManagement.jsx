@@ -1,5 +1,5 @@
 import EventPhoto from "./EventPhoto";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "./EventManagement.css";
 
@@ -23,7 +23,7 @@ export default function EventManagement() {
   const token = sessionStorage.getItem("token") || localStorage.getItem("token");
   const headers = useMemo(() => ({ Authorization: `Bearer ${token}` }), [token]);
 
-  const loadEvents = async () => {
+  const loadEvents = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch(`${API}/events`, { headers });
@@ -33,9 +33,9 @@ export default function EventManagement() {
       setEvents(data.events || []);
     } catch (err) { setError(err.message); }
     finally { setLoading(false); }
-  };
+  }, [headers]);
 
-  useEffect(() => { loadEvents(); }, []);
+  useEffect(() => { loadEvents(); }, [loadEvents]);
 
   const updateField = (e) => setForm(current => ({ ...current, [e.target.name]: e.target.value }));
   const resetForm = () => { setForm(emptyForm); setPhotos([]); setEditingId(null); };

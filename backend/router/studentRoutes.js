@@ -106,7 +106,7 @@ router.put("/:id", async (req, res) => {
     const updatedStudent = await Student.findByIdAndUpdate(
       req.params.id,
       req.body,
-      { new: true, runValidators: true }
+      { returnDocument: "after", runValidators: true }
     );
 
     if (!updatedStudent) {

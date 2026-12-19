@@ -116,7 +116,7 @@ router.put("/:id", async (req, res) => {
     const section = update.section || existing.section;
     const subject = update.subject || existing.subject;
     update.teacherIds = await findAssignedTeacherIds(className, section, subject);
-    const updatedExam = await Exam.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true });
+    const updatedExam = await Exam.findByIdAndUpdate(req.params.id, update, { returnDocument: "after", runValidators: true });
 
     if (!updatedExam) {
       return res.status(404).json({

@@ -41,8 +41,10 @@ test("database calls share an attempt, retry failures and reuse a healthy pool",
 
 test("serverless entry serves API paths without real database or storage", async t => {
   let offline = true;
+  const command = t.mock.fn(async () => ({ ok: 1 }));
   t.mock.method(database, "connectDatabase", async () => {
     if (offline) throw new Error("simulated internal failure");
+    return { connection: { db: { command } } };
   });
   const { default: app } = await import("../../api/index.js");
   app.locals.photoStore = require("../utils/eventPhotos").photoStore({ enabled: false });
@@ -54,11 +56,27 @@ test("serverless entry serves API paths without real database or storage", async
   const unavailable = await request("/api/students");
   assert.equal(unavailable.status, 503);
   assert.doesNotMatch(await unavailable.text(), /simulated/);
+  assert.equal((await request("/api/ready")).status, 503);
+  assert.equal(command.mock.callCount(), 0);
   offline = false;
+  const ready = await request("/api/ready");
+  assert.equal(ready.status, 200);
+  assert.deepEqual(await ready.json(), { status: "ready" });
+  assert.deepEqual(command.mock.calls[0].arguments, [{ ping: 1 }]);
+  command.mock.mockImplementation(async () => { throw new Error("private driver detail"); });
+  const failedPing = await request("/api/ready");
+  assert.equal(failedPing.status, 503);
+  assert.deepEqual(await failedPing.json(), { status: "unavailable" });
+  assert.match(failedPing.headers.get("cache-control"), /no-store/);
+  assert.equal((await request("/api/health")).status, 200);
   for (const path of ["students", "teachers", "users", "reports?month=2026-05", "events", "student-portal/me", "classes", "school", "timetable", "teacher-portal/me", "applications/inbox"]) {
     assert.equal((await request("/api/" + path)).status, 401, path);
   }
   assert.equal((await request("/api/auth/register", { method: "POST" })).status, 403);
+  const postJSON = body => ({ method: "POST", headers: { "Content-Type": "application/json" }, body });
+  assert.equal((await request("/api/auth/login", postJSON("{"))).status, 400);
+  const oversized = JSON.stringify({ images: ["A".repeat(3 * 1024 * 1024)] });
+  assert.equal((await request("/api/events", postJSON(oversized))).status, 413);
   const missing = await request("/api/missing");
   assert.equal(missing.status, 404);
   assert.match(missing.headers.get("content-type"), /json/);

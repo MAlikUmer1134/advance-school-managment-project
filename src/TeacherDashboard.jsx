@@ -74,12 +74,14 @@ export default function TeacherDashboard() {
     return (student.className || "").slice(0, index) === currentExam.className && (student.className || "").slice(index + 1) === currentExam.section;
   }) : [];
 
+  const attendanceClass = currentClass?.className;
+  const attendanceSection = currentClass?.section;
   useEffect(() => {
-    if (!currentClass || !attendanceDate || !token) return;
+    if (!attendanceClass || !attendanceSection || !attendanceDate || !token) return;
     let cancelled = false;
     const load = async () => {
       try {
-        const params = new URLSearchParams({ className: currentClass.className, section: currentClass.section, date: attendanceDate });
+        const params = new URLSearchParams({ className: attendanceClass, section: attendanceSection, date: attendanceDate });
         const response = await fetch(`${API}/attendance?${params}`, { headers });
         const records = await response.json();
         if (!response.ok) throw new Error(records.message || "Unable to load attendance records.");
@@ -92,7 +94,7 @@ export default function TeacherDashboard() {
     };
     load();
     return () => { cancelled = true; };
-  }, [currentClass?.className, currentClass?.section, attendanceDate, headers, token]);
+  }, [attendanceClass, attendanceSection, attendanceDate, headers, token]);
 
   const loadAttendanceHistory = useCallback(async () => {
     try {

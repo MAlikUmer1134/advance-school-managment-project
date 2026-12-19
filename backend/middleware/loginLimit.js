@@ -22,7 +22,7 @@ async function loginLimit(req, res, next) {
   for (const [key, limit] of [["ip:" + source, 100], ["account:" + email, 10]]) {
     const _id = createHash("sha256").update(bucket + ":" + key).digest("hex");
     const result = await attempts.findOneAndUpdate({ _id },
-      { $inc: { count: 1 }, $setOnInsert: { expiresAt } }, { upsert: true, new: true });
+      { $inc: { count: 1 }, $setOnInsert: { expiresAt } }, { upsert: true, returnDocument: "after" });
     if (result.count > limit) {
       res.set("Retry-After", String(Math.ceil((expiresAt.getTime() - now) / 1000)));
       return res.status(429).json({ message: "Too many login attempts. Try again later." });

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import "./TimetableManagement.css";
 
@@ -24,7 +24,7 @@ export default function TimetableManagement() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const loadData = async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const [timeRes, classRes, teacherRes] = await Promise.all([
@@ -37,8 +37,9 @@ export default function TimetableManagement() {
       setTeachers(Array.isArray(teacherData) ? teacherData : teacherData.teachers || []);
     } catch (e) { setError(e.message); }
     finally { setLoading(false); }
-  };
-  useEffect(() => { loadData(); }, []);
+  }, [isAdmin]);
+
+  useEffect(() => { loadData(); }, [loadData]);
 
   const sections = useMemo(() => classes.filter(c => c.className === form.className).map(c => c.section), [classes, form.className]);
   const filteredEntries = useMemo(() => entries.filter(item =>
