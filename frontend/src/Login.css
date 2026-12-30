@@ -1,0 +1,21 @@
+.lv-login{min-height:100svh;display:flex;align-items:center;justify-content:center;flex-direction:column;padding:32px 16px;gap:24px;background:#f3f7f7;color:#213648}
+.lv-login,.lv-login *{box-sizing:border-box}
+.lv-login .lv-identity,.lv-login a,.lv-login button{display:flex;align-items:center;justify-content:center;gap:10px;color:#116c65;font-weight:600}
+.lv-login .lv-identity{font-size:25px;letter-spacing:-.8px;color:#152e40;font-weight:700}
+.lv-identity svg{color:#08776f}
+.lv-login section{background:white;border-radius:16px;padding:36px;width:min(100%,420px);border:1px solid #dce5e6;box-shadow:0 8px 24px #1c454708}
+.lv-login h1{margin:0 0 7px;letter-spacing:-.7px;font-size:28px;line-height:1.2;font-weight:650}
+.lv-login p,.lv-login small{color:#506377;font-size:14px}
+.lv-login label{display:block;margin:21px 0 6px;font-size:14px;font-weight:600}
+.lv-login input{display:block;width:100%;border:1px solid #b9c9d1;background:white;border-radius:8px;padding:0 13px;color:#162c40;height:46px;font-size:16px}
+.lv-login form div{position:relative}
+.lv-login #password{padding-right:48px}
+.lv-login button{border:0;border-radius:8px}
+.lv-login button[type=button]{position:absolute;top:2px;right:2px;height:42px;width:42px;background:white;color:#52667a}
+.lv-login button[type=submit]{width:100%;background:#086c64;color:white;height:46px;margin-top:24px}
+.lv-login button[type=submit]:hover{background:#085650}
+.lv-login small{display:block;margin-top:21px;text-align:center;font-size:13px}
+.lv-login a{font-size:14px;text-decoration:none}
+.lv-login a:hover{text-decoration:underline}
+.lv-login [role=alert]{margin-top:12px;color:#a02626}
+@media(max-width:480px){.lv-login section{padding:26px 21px}}

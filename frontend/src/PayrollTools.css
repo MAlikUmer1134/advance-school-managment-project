@@ -1,0 +1,12 @@
+.payroll-page .register-summary{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0}
+.register-summary span{background:#eff5f6;border-radius:8px;padding:8px 12px;font-size:14px}
+.payroll-page .teacher-mark{display:grid;grid-template-columns:minmax(115px,1fr) minmax(430px,3fr) minmax(115px,1fr);gap:12px;align-items:center;padding:15px 0;border-top:1px solid #dbe5e7}
+.teacher-mark small{display:block;color:#53707a;font-weight:400}
+.teacher-mark [role=radiogroup]{display:flex;flex-wrap:wrap;gap:6px}
+.teacher-mark [role=radiogroup] label{display:flex;align-items:center;gap:6px;font-size:13px;padding:10px 8px;cursor:pointer;border:1px solid #dce5eb;border-radius:8px}
+.teacher-mark [role=radiogroup] .marked{color:#075b50;background:#e2f3ef;border-color:#138775}
+.lv-work .teacher-mark input[type=radio]{min-height:0;width:16px;height:16px;margin:0;accent-color:#086b62;appearance:auto;padding:0}
+.payroll-page .payroll-panel h3{margin:24px 0 12px}
+.payroll-page .payroll-panel form{margin-top:18px}
+@media(max-width:1100px){.payroll-page .teacher-mark{grid-template-columns:1fr}.teacher-mark [role=radiogroup]{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.payroll-page .payroll-tabs button:last-child{grid-column:1/-1}}

@@ -1,0 +1,165 @@
+
+.class-page {
+  padding: 25px;
+  background: #f5f7fb;
+  min-height: 100vh;
+}
+
+.class-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  gap: 15px;
+}
+
+.class-header h1 {
+  font-size: 27px;
+  margin: 0 0 8px;
+  color: #202b46;
+}
+
+.class-header p {
+  color: #777;
+  margin: 0;
+}
+
+.class-total {
+  background: #e8efff;
+  color: #315bd6;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.class-form-card,
+.class-table-card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+}
+
+.class-form-card h2,
+.class-table-card h2 {
+  font-size: 19px;
+  color: #202b46;
+  margin: 0 0 20px;
+}
+
+.class-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.class-form-grid input,
+.class-table-header input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.class-form-grid input:focus,
+.class-table-header input:focus {
+  border-color: #315bd6;
+}
+
+.class-form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.class-form-actions button,
+.class-edit-btn,
+.class-delete-btn {
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.class-save-btn,
+.class-edit-btn {
+  background: #315bd6;
+  color: white;
+}
+
+.class-cancel-btn {
+  background: #e8e8e8;
+  color: #333;
+}
+
+.class-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.class-table-header h2 {
+  margin: 0;
+}
+
+.class-table-header input {
+  max-width: 280px;
+}
+
+.class-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.class-table-wrapper table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+.class-table-wrapper th,
+.class-table-wrapper td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+}
+
+.class-table-wrapper th {
+  background: #f5f7fb;
+  color: #555;
+}
+
+.class-delete-btn {
+  background: #ffe9e9;
+  color: #d32f2f;
+  margin-left: 7px;
+}
+
+.class-empty {
+  text-align: center !important;
+  color: #888;
+  padding: 25px !important;
+}
+
+@media (max-width: 650px) {
+  .class-header,
+  .class-table-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .class-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .class-table-header input {
+    max-width: 100%;
+  }
+}

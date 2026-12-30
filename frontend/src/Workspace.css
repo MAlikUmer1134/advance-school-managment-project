@@ -1,0 +1,107 @@
+.lv-shell,.lv-shell *{box-sizing:border-box}
+.lv-shell{--ink:#182e40;--muted:#56697a;--teal:#086b62;--line:#dde5eb;--paper:#f5f7f9;min-height:100vh;background:var(--paper);color:var(--ink);text-align:left;font-family:"Segoe UI",Arial,sans-serif;letter-spacing:0}
+.lv-shell :is(h1,h2,h3){line-height:1.25;letter-spacing:-.45px}
+.lv-side,.lv-drawer{background:white;color:var(--ink);border:0;border-right:1px solid var(--line);width:233px;position:fixed;inset:0 auto 0 0;height:100dvh;overflow:auto;padding:0 14px 18px;z-index:15}
+.lv-side{display:flex;flex-direction:column}
+.lv-drawer{max-height:none;margin:0;max-width:90vw;width:272px}
+.lv-drawer::backdrop{background:#0b20395c}
+.lv-brand,.lv-bar,.lv-title,.lv-heading,.lv-title>span,.lv-action,.lv-person,.lv-compose summary,.lv-shell nav a,.lv-exit,.lv-home a:not(.lv-metrics a){display:flex;align-items:center;gap:10px}
+.lv-brand{min-height:66px;padding:0 12px;font-size:21px;letter-spacing:-.7px;font-weight:700}
+.lv-brand svg,.lv-action svg:first-child,.lv-compose summary svg:first-child{color:var(--teal)}
+.lv-shell .lv-menu,.lv-brand button,.lv-exit{border:0;background:transparent;padding:8px;color:inherit}
+.lv-brand button,.lv-shell nav b,.lv-action svg:last-child,.lv-compose summary svg:last-child{margin-left:auto}
+.lv-shell nav{display:block;flex:1}
+.lv-shell nav small{display:block;font-size:11px;font-weight:650;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:14px 12px 5px}
+.lv-shell nav a,.lv-exit{font-size:14px;text-decoration:none;font-weight:500;padding:8px 12px;color:#405567;border-radius:7px;line-height:20px}
+.lv-shell nav a:hover,.lv-exit:hover{background:#f0f4f6}
+.lv-shell nav a.active{background:#e2f3ee;color:#08635b;font-weight:650}
+.lv-exit{margin-top:15px;width:100%}
+.lv-work{margin-left:233px;min-width:0}
+.lv-bar{height:66px;background:white;border-bottom:1px solid var(--line);padding:0 32px;color:var(--muted);font-size:14px;gap:16px}
+.lv-bar>span{margin-right:auto}
+.lv-bar>strong{font-size:14px;color:var(--ink);font-weight:600}
+.lv-bar .notification-bell-button{display:grid;place-items:center;background:#f3f6f9;color:var(--ink);border:1px solid var(--line);box-shadow:none;border-radius:50%}
+.lv-menu{display:none}
+.lv-home{padding:30px 32px 40px;max-width:1330px;margin:auto;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.lv-title,.lv-heading{justify-content:space-between;flex-wrap:wrap}
+.lv-title h1,.lv-work>div:not(.lv-bar) h1{font-size:27px;font-weight:650;letter-spacing:-.8px;margin:0;color:var(--ink)}
+.lv-title span,.lv-home p,.lv-person span{color:var(--muted);font-size:14px}
+.lv-home p{margin:5px 0 0;overflow-wrap:anywhere}
+.lv-home h2{font-size:18px;font-weight:650;color:var(--ink);margin:0}
+.lv-metrics,.lv-pair{display:grid;gap:16px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.lv-pair{grid-template-columns:minmax(0,1.55fr) minmax(265px,1fr)}
+.lv-home section,.lv-compose,.lv-metrics a{border:1px solid var(--line);background:white;border-radius:12px;padding:21px;min-width:0}
+.lv-home a{font-size:14px;font-weight:600;color:var(--teal);text-decoration:none}
+.lv-home a:hover{text-decoration:underline}
+.lv-home .lv-metrics a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;color:var(--muted);font-weight:500}
+.lv-metrics a:hover{border-color:#7bbcb0;text-decoration:none}
+.lv-metrics svg{grid-column:2;grid-row:1;color:var(--teal)}
+.lv-metrics strong{font-size:30px;line-height:1.15;color:var(--ink);font-weight:650}
+.lv-home a.lv-action{color:#2b4053;font-weight:500;padding:13px 0;border-bottom:1px solid #edf1f4}
+.lv-home a.lv-action:last-child{border:0;padding-bottom:0}
+.lv-action svg:last-child,.lv-compose summary svg:last-child{color:var(--muted)}
+.lv-heading,.lv-pair h2{margin-bottom:10px}
+.lv-heading h2{margin:0}
+.lv-person{padding:10px 0;border-top:1px solid #eef1f4;font-size:14px}
+.lv-person strong{overflow-wrap:anywhere}
+.lv-person b{border-radius:50%;background:#e7f4f0;color:var(--teal);min-width:34px;text-align:center;line-height:34px;font-size:13px}
+.lv-person span{margin-left:auto;white-space:nowrap}
+.lv-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:190px}
+.lv-empty svg{color:var(--teal)}
+.lv-empty strong,.lv-empty a{margin-top:12px}
+.lv-home progress{width:100%;accent-color:var(--teal)}
+.lv-compose summary{font-weight:600;cursor:pointer;list-style:none}
+.lv-compose[open] summary svg:last-child{transform:rotate(180deg)}
+.lv-compose form{display:grid;gap:12px;margin-top:18px}
+.lv-compose :is(input,textarea,select){display:block;width:100%;padding:10px;border:1px solid #bbc9d3;border-radius:7px;color:var(--ink);background:white;margin-top:4px}
+.lv-home button{padding:11px 17px;border:0;border-radius:7px;background:var(--teal);color:white;justify-self:start}
+.lv-work>:not(.lv-bar,.lv-home){max-width:100%;font-family:inherit;background-color:var(--paper)}
+.lv-work :is(.add-student-btn,.save-student-btn,.add-teacher-btn,.save-teacher-btn,.add-class-btn,.save-class-btn){background:var(--teal);transform:none}
+.lv-work :is(.page-label,.teacher-label,.class-label){color:var(--teal)}
+.lv-work :is(.student-heading,.teacher-heading,.list-heading,.form-heading,.class-heading) p{color:var(--muted)}
+.lv-work [class$="-table-wrapper"]{overflow-x:auto;max-width:100%}
+.lv-work :is(.student-stat-card,.teacher-stat-card,.student-list-card,.teacher-list-card,.student-form-card,.teacher-form-card){box-shadow:none;border:1px solid var(--line);border-radius:12px}
+@media(max-width:1100px){.lv-home{padding:22px}.lv-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:930px){.lv-side{display:none}.lv-menu{display:flex}.lv-work{margin:0}.lv-bar{padding:0 16px;height:58px;gap:8px}}
+@media(max-width:670px){
+.lv-home{padding:20px 14px;gap:14px}.lv-pair{grid-template-columns:minmax(0,1fr)}.lv-bar>strong{display:none}
+.lv-metrics,.lv-pair{gap:10px}.lv-home section,.lv-compose,.lv-metrics a{padding:16px}
+.lv-title h1{font-size:24px}.lv-home .lv-metrics a{font-size:13px;gap:4px;padding:14px 12px}.lv-metrics svg{width:16px}.lv-metrics strong{font-size:25px}
+.lv-work :is(input,select,textarea){font-size:16px;min-width:0;max-width:100%}
+.lv-work>:not(.lv-bar,.lv-home){padding:16px;overflow-wrap:anywhere}
+.lv-work :is(.student-heading,.teacher-heading,.class-heading,.list-heading){flex-wrap:wrap;align-items:stretch}
+.lv-work :is(.student-heading,.teacher-heading,.class-heading,.list-heading)>*{max-width:100%}
+.lv-work :is(.student-stats,.teacher-stats,.class-stats){grid-template-columns:1fr}
+.lv-work :is(.student-stat-card,.teacher-stat-card){padding:12px}
+}
+@media print{.lv-bar,.lv-side,.lv-drawer{display:none}.lv-work{margin:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+dialog.ux-modal-backdrop{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;backdrop-filter:none;background:#13273c66}
+dialog.ux-modal-backdrop:not([open]){display:none}
+dialog.ux-modal-backdrop::backdrop{background:none}
+dialog .ux-modal{border-radius:14px;box-shadow:none;box-sizing:border-box}
+dialog .ux-modal-mark{color:#09685f;background:#e2f3ee}
+dialog .ux-modal-actions .ux-btn-primary{background:#086b62;color:white;box-shadow:none}
+.lv-clear{border:0;font-weight:600;text-decoration:underline;background:transparent;color:#09685f}
+.student-app-shell,.teacher-layout{font-family:"Segoe UI",Arial,sans-serif;background:#f5f7f9}
+.student-app-shell .student-welcome,.teacher-layout .teacher-welcome{background:#174657!important;box-shadow:none;border-radius:12px}
+.student-app-shell .student-panel,.teacher-layout .teacher-panel,.student-app-shell .student-stat,.teacher-layout .teacher-stat{border-radius:12px!important;box-shadow:none!important}
+:is(.student-app-shell,.teacher-layout) :is(.student-nav,.teacher-nav) button{min-height:40px;font-size:14px}
+@media(max-width:720px){:is(.student-app-shell,.teacher-layout) :is(.student-nav,.teacher-nav){scrollbar-width:thin;scroll-snap-type:x proximity}
+:is(.student-app-shell,.teacher-layout) :is(.student-nav,.teacher-nav) button{scroll-snap-align:start;font-size:13px}}
+.lv-work .student-stats,.lv-work .teacher-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.lv-work .teacher-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lv-work :is(.teacher-stat-card,.student-stat-card){padding:15px 18px}
+.lv-work :is(.teacher-stat-card,.student-stat-card) :is(.teacher-stat-icon,.stat-symbol,small){display:none}
+.lv-work :is(.teacher-stat-card,.student-stat-card) h2{font-size:22px;line-height:1.2;margin:5px 0 0}
+.lv-work :is(.student-table,.teacher-table):has(td[colspan]){min-width:0;width:100%}
+.lv-work :is(.student-table,.teacher-table):has(td[colspan]) thead{display:none}
+.lv-work :is(.student-table,.teacher-table) td[colspan]{white-space:normal;line-height:1.5;color:var(--muted)}
+@media(max-width:670px){
+.lv-work .teacher-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lv-work .teacher-stat-card:last-child{grid-column:1/-1}
+.lv-work .teacher-stat-card:last-child>div:last-child{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px}
+.lv-work .teacher-stat-card:last-child h2{font-size:18px;margin:0}
+.lv-work :is(.student-list-card,.teacher-list-card){padding:16px}
+.lv-work :is(.teacher-stat-card,.student-stat-card){padding:12px}
+}

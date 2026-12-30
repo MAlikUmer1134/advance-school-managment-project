@@ -1,0 +1,28 @@
+.owner{min-height:100vh;background:#eff5f7;color:#16314b;padding:3vw;font:15px/1.5 system-ui;overflow:auto}
+.owner header,.owner .tools,.owner section,.owner form{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:20px}
+.owner header{font-size:24px}.owner fieldset{border:none;padding:0}
+.owner article,.owner .panel,.owner table,.owner .signin,.owner details{background:white;padding:20px;border-radius:14px;margin-bottom:16px}
+.owner article{flex:1;white-space:nowrap;margin:0}.owner b{display:block;font-size:23px}
+.owner form{justify-content:start;align-items:end}.owner label{display:grid;gap:6px;font-size:13px}
+.owner input,.owner select,.owner button,.lv-owner-bar button{padding:11px 14px;border:1px solid #cedde2;border-radius:8px;color:#143349;background:white;width:auto}
+.owner button,.lv-owner-bar button{background:#006658;color:white;cursor:pointer;border:none;font-weight:600}
+.owner button:hover{background:#12466a}.owner table{width:100%;text-align:left;border-collapse:collapse}
+.owner td,.owner th{padding:15px;border-bottom:1px solid #edf2f5}.owner a{color:#146c78}
+.owner .signin{max-width:380px;margin:10vh auto;display:grid;justify-content:stretch;padding:32px}
+.owner .close{float:right}.owner [role=alert]{color:#a12719}.owner summary{cursor:pointer}
+.lv-owner-bar{position:sticky;top:0;background:#fff1c8;padding:8px;text-align:center;color:#153349;z-index:10000}
+@media print{body:has(.printing) *{visibility:hidden}body .owner .printing{visibility:visible;position:absolute;left:0;top:0;white-space:normal}}
+
+.owner .owner-account{max-width:640px;margin:0 auto;display:block}
+.owner-account .panel{padding:clamp(18px,4vw,36px);box-shadow:0 5px 20px #16314b09}
+.owner-account h1,.owner-account h2{margin:0;letter-spacing:-.5px}
+.owner-account p{color:#50647a;margin:6px 0 18px}
+.owner .owner-account form{display:grid;justify-content:stretch;gap:16px;margin:0}
+.owner-account form p{margin:0;font-size:14px}
+.owner-account input{min-width:0;font:inherit}
+.owner-account label{font-weight:600}
+.owner-account .show{display:flex;align-items:center}
+.owner-account hr{width:100%;border:0;border-top:1px solid #dae3e8}
+.owner-account .danger{background:white;border:1px solid #aa352a;color:#aa352a}
+.owner-account .danger:hover{background:#fff2ed}
+@media(max-width:630px){.owner header{font-size:19px;gap:10px}.owner fieldset{min-width:0}.owner-account h1{font-size:21px}}

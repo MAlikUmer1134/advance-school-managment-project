@@ -1,0 +1,11 @@
+/* Parent portal uses the same responsive dashboard layout as the student portal. */
+.parent-portal .student-brand small { color: #d7c58f; }
+.parent-portal .student-welcome { background: linear-gradient(120deg, #173f55, #286477); }
+.parent-portal .student-nav button.active { background: rgba(214, 195, 139, .16); color: #e5d39f; }
+.parent-portal .student-nav button.active span { color: #e5d39f; }
+
+.parent-top-controls { gap: 16px; }
+.parent-child-picker { display: flex; flex-direction: column; gap: 4px; min-width: 190px; }
+.parent-child-picker span { color: #64748b; font-size: 11px; font-weight: 700; }
+.parent-child-picker select { max-width: 230px; border: 1px solid #dbe3ee; border-radius: 8px; background: #fff; color: #17324d; padding: 8px 30px 8px 10px; font: inherit; font-size: 13px; }
+@media (max-width: 700px) { .parent-top-controls { align-items: flex-start; flex-wrap: wrap; } .parent-child-picker { min-width: 100%; } .parent-child-picker select { max-width: 100%; width: 100%; } }

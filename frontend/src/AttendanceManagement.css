@@ -1,0 +1,285 @@
+
+.attendance-page {
+  padding: 25px;
+  background: #f5f7fb;
+  min-height: 100vh;
+}
+
+.attendance-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+.attendance-header h1 {
+  color: #202b46;
+  margin: 0 0 8px;
+  font-size: 27px;
+}
+
+.attendance-header p {
+  color: #777;
+  margin: 0;
+}
+
+.attendance-date {
+  background: #e8efff;
+  color: #315bd6;
+  padding: 12px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.attendance-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.attendance-stat-card {
+  background: white;
+  padding: 20px;
+  border-radius: 10px;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+}
+
+.attendance-stat-card h3 {
+  font-size: 27px;
+  margin: 0 0 8px;
+  color: #315bd6;
+}
+
+.attendance-stat-card p {
+  margin: 0;
+  color: #777;
+}
+
+.attendance-stat-card.present h3 {
+  color: #159957;
+}
+
+.attendance-stat-card.absent h3 {
+  color: #e04444;
+}
+
+.attendance-stat-card.late h3 {
+  color: #d69a19;
+}
+
+.attendance-card {
+  background: white;
+  padding: 22px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+  box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+}
+
+.attendance-card h2 {
+  color: #202b46;
+  font-size: 19px;
+  margin: 0 0 20px;
+}
+
+.attendance-filters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+}
+
+.attendance-filters select,
+.attendance-filters input,
+.attendance-card-header input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  outline: none;
+  box-sizing: border-box;
+  background: white;
+}
+
+.attendance-filters select:focus,
+.attendance-filters input:focus,
+.attendance-card-header input:focus {
+  border-color: #315bd6;
+}
+
+.attendance-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.attendance-card-header h2 {
+  margin: 0;
+}
+
+.attendance-card-header input {
+  max-width: 260px;
+}
+
+.attendance-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 650px;
+}
+
+.attendance-table th,
+.attendance-table td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+}
+
+.attendance-table th {
+  background: #f5f7fb;
+  color: #555;
+}
+
+.attendance-buttons {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.status-btn {
+  border: 1px solid #ddd;
+  background: white;
+  padding: 8px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-btn.present.active {
+  background: #159957;
+  color: white;
+  border-color: #159957;
+}
+
+.status-btn.absent.active {
+  background: #e04444;
+  color: white;
+  border-color: #e04444;
+}
+
+.status-btn.late.active {
+  background: #d69a19;
+  color: white;
+  border-color: #d69a19;
+}
+
+.save-attendance-btn {
+  background: #315bd6;
+  color: white;
+  border: none;
+  padding: 12px 22px;
+  border-radius: 7px;
+  cursor: pointer;
+  margin-top: 20px;
+  font-weight: 600;
+}
+
+.save-attendance-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.record-status {
+  padding: 6px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.record-status.present {
+  background: #e1f5e9;
+  color: #159957;
+}
+
+.record-status.absent {
+  background: #ffe5e5;
+  color: #d32f2f;
+}
+
+.record-status.late {
+  background: #fff2d5;
+  color: #b27b0c;
+}
+
+@media (max-width: 800px) {
+  .attendance-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .attendance-filters {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 550px) {
+  .attendance-page {
+    padding: 15px;
+  }
+
+  .attendance-header,
+  .attendance-card-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .attendance-card-header input {
+    max-width: 100%;
+  }
+}
+
+
+/* Attendance dropdown and date input color fix */
+
+.attendance-filters select,
+.attendance-filters input[type="date"] {
+  background-color: #ffffff !important;
+  color: #202b46 !important;
+  border: 1px solid #cbd5e1 !important;
+  font-size: 15px;
+  font-weight: 500;
+  height: 58px;
+  cursor: pointer;
+  color-scheme: light;
+}
+
+/* Dropdown options */
+.attendance-filters select option {
+  background-color: #ffffff !important;
+  color: #202b46 !important;
+  padding: 10px;
+}
+
+/* Placeholder text */
+.attendance-filters select:invalid {
+  color: #64748b !important;
+}
+
+/* Date text */
+.attendance-filters input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 1;
+}
+
+/* Focus effect */
+.attendance-filters select:focus,
+.attendance-filters input[type="date"]:focus {
+  border-color: #315bd6 !important;
+  outline: 2px solid rgba(49, 91, 214, 0.12);
+}

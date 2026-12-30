@@ -1,0 +1,69 @@
+.fee-edit-btn:disabled{opacity:.55;cursor:default}
+@media(max-width:960px){
+  body:has(.portal-mobile-panel[open]){overflow:hidden}
+  .student-app-shell:has(.portal-mobile-bar),.teacher-layout:has(.portal-mobile-bar){display:block!important;overflow:visible!important}
+  .portal-mobile-bar{display:flex;align-items:center;gap:12px;padding:8px 16px;background:white;border-bottom:1px solid #dde5eb;position:sticky;top:0;z-index:80;color:#182e40}
+  .portal-mobile-bar span{margin-left:auto;color:#526779;font-size:13px}
+  .portal-mobile-bar button,.portal-mobile-panel .portal-close{width:42px;height:42px;border:0;background:#e7f5f2;color:#086b62;display:grid;place-items:center;border-radius:10px}
+  dialog.portal-mobile-panel{position:fixed;inset:0 auto 0 0;width:min(310px,88vw);max-width:none;height:100dvh;max-height:none;margin:0;border:0;padding:0;background:#14243b;overflow:auto}
+  .portal-mobile-panel::backdrop{background:#07182799}
+  .portal-mobile-panel .portal-close{position:absolute;right:10px;top:10px;z-index:2}
+  .portal-mobile-panel aside:is(.student-sidebar,.teacher-sidebar){display:flex!important;flex-direction:column;transform:none!important;position:static!important;width:100%!important;height:auto!important;min-height:100%;padding:56px 16px 20px;box-sizing:border-box;visibility:visible!important}
+  .portal-mobile-panel aside nav:is(.student-nav,.teacher-nav){display:grid!important;grid-template-columns:1fr;overflow:visible;gap:4px}
+  .portal-mobile-panel aside nav button{min-height:43px;font-size:14px;text-align:left}
+  .portal-mobile-panel ~ :is(.teacher-main,.student-main){width:100%;min-width:0;margin:0;box-sizing:border-box;overflow-x:auto}
+}
+.lv-work .payroll-page{padding:clamp(14px,3vw,32px);color:var(--ink);width:100%;min-width:0}
+.payroll-page .payroll-head{margin-bottom:22px;flex-wrap:wrap}
+.payroll-page .payroll-head span{display:none}
+.payroll-page .payroll-head h1{font:650 27px/1.25 "Segoe UI",sans-serif;letter-spacing:-.8px;color:var(--ink);margin:0}
+.payroll-page :is(.payroll-head,.payroll-panel) p{font-size:14px;color:#56697a;margin:6px 0;line-height:1.5}
+.payroll-page :is(.payroll-panel,.payroll-stats article,.report-grid article){background:white;border:1px solid #dce5eb;box-shadow:0 2px 4px #17384b05;border-radius:13px;padding:20px;min-width:0}
+.payroll-page :is(.payroll-stats,.report-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:14px;margin:18px 0}
+.payroll-page .payroll-stats strong{font-size:22px;display:block;color:#183549;margin-top:8px;overflow-wrap:anywhere}
+.payroll-page .payroll-stats article:nth-child(2) strong{color:#087366}
+.payroll-page .payroll-stats article:nth-child(3) strong{color:#a75514}
+.payroll-page .payroll-tabs{display:flex;overflow:auto;gap:6px;flex-wrap:nowrap;border-bottom:1px solid #d7e1e6;padding:0;margin:20px 0;background:none}
+.payroll-page .payroll-tabs button{background:none;color:#506576;white-space:nowrap;padding:13px 14px;border:0;border-bottom:3px solid transparent;border-radius:0;font-weight:600}
+.payroll-page .payroll-tabs button.active{color:#086b62;border-color:#086b62;background:#e2f3ee;border-radius:8px 8px 0 0}
+.payroll-page .primary{background:#086b62;color:white;border:none;padding:11px 16px;border-radius:8px;font-weight:600}
+.payroll-page .primary:hover{background:#06564f}
+.payroll-page .payroll-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr));gap:12px;align-items:end}
+.payroll-page :is(input,select){min-width:0;width:100%;border:1px solid #cedbe2;border-radius:8px;background:white;color:#183549;padding:10px;min-height:42px}
+.payroll-page .salary-actions{padding:16px;background:#f6f9fb;border-radius:10px;margin-top:18px}
+.payroll-page .table-scroll{overflow:auto;max-width:100%;border:1px solid #dce5eb;border-radius:10px;margin:16px 0}
+.payroll-page table th{color:#526779;background:#f2f6f8;font-weight:600}
+.payroll-page table td{padding:13px 12px}
+.payroll-page .panel-title{flex-wrap:wrap}
+@media(max-width:600px){.payroll-page .payroll-panel{padding:13px}.payroll-page .payroll-head{align-items:stretch}.payroll-page .payroll-form{grid-template-columns:1fr}.payroll-page .payroll-tabs{display:grid;grid-template-columns:1fr 1fr}.payroll-page .payroll-tabs button{font-size:12px;padding:10px 3px}}
+.parent-events-page .parent-events-hero{background:linear-gradient(115deg,#102e44,#10595b);isolation:isolate;padding-bottom:60px}
+.parent-events-hero .school-illustration{position:absolute;width:min(46vw,555px);right:max(5vw,calc(50% - 615px));bottom:28px;pointer-events:none}
+.parent-events-page .parent-hero-top{position:relative;z-index:2}
+.parent-events-page .parent-hero-copy{margin-top:42px}
+.parent-events-page .parent-hero-copy h1{color:#fff;letter-spacing:-1.6px}
+.parent-events-page .parent-hero-copy h1 em,.parent-events-page .parent-hero-copy>span{color:#ffd796}
+.parent-events-page .parent-hero-copy p{max-width:min(40vw,430px);font-size:16px;color:#d2efeb}
+.parent-events-page .parent-events-content{padding-top:40px}
+.parent-events-page .parent-section-kicker{color:#13776c}
+.parent-events-page .parent-events-empty{background:white;border:1px dashed #b8cec9;border-radius:18px;padding:42px 16px}
+.parent-events-page .clear-event-search{background:#106c64;border:0;color:white;padding:10px 18px;border-radius:24px;cursor:pointer}
+.parent-events-page .parent-event-tools input:focus{outline:2px solid #13887b}
+@media(max-width:720px){
+ .parent-events-page .parent-events-hero{padding:18px 22px 0}
+ .parent-events-page .parent-hero-copy{margin-top:22px;text-align:center}
+ .parent-events-page .parent-hero-copy p{max-width:380px;margin:auto;font-size:14px}
+ .parent-events-hero .school-illustration{position:static;display:block;margin:10px auto 0;width:min(85%,320px)}
+ .parent-events-page .parent-events-content{padding:28px 16px}
+ .parent-events-page .parent-event-tools{align-items:stretch;flex-direction:column;margin-top:18px}
+ .parent-events-page .parent-event-tools input{width:100%;box-sizing:border-box}
+}
+.fees-page .due-chip{margin:3px;border:1px solid #aed6ce;background:#eaf8f5;color:#075c54;font-weight:600;padding:9px 13px;border-radius:8px;cursor:pointer}
+.fees-page .due-chip:hover{background:#c8eee6}
+.payroll-page .payroll-form label{display:grid;gap:6px;font-size:13px;color:#43596b;font-weight:600}
+#school-print{display:none}
+@media print{
+ @page{size:A4 portrait;margin:14mm}
+ html:has(#school-print),body:has(>#school-print){display:block!important;margin:0!important;padding:0!important;width:auto!important;min-height:0!important;height:auto!important;overflow:visible!important;background:white!important}
+ body:has(>#school-print)>:not(#school-print){display:none!important}
+ body>#school-print{display:block!important;text-align:left}
+}
